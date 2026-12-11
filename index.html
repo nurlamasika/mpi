@@ -1,0 +1,3097 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAB MAYA PYTHAGORAS — Misi Arsitek Cilik</title>
+  <script>
+    /* Handler error gambar/video offline didefinisikan di <head> agar selalu tersedia */
+    function handleImgError(mediaEl, expectedPath) {
+      if (!mediaEl) return;
+      mediaEl.style.opacity = '0.08';
+      const hint = mediaEl.nextElementSibling;
+      if (hint && hint.classList.contains('img-missing-hint')) {
+        hint.classList.add('show');
+        hint.innerHTML =
+          '<div style="font-size:2rem;margin-bottom:6px;">🖼️</div>' +
+          '<div style="font-weight:900;font-size:1rem;margin-bottom:4px;">File Media Offline Belum Ditemukan</div>' +
+          '<div style="font-size:0.85rem;color:#cbd5e1;max-width:440px;">Pastikan file <code style="color:#22d3ee;background:rgba(15,23,42,0.9);padding:2px 6px;border-radius:6px;">' +
+          expectedPath +
+          '</code> berada di dalam folder <strong>assets</strong> satu level dengan <strong>index.html</strong>.</div>';
+      }
+    }
+  </script>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & PALET WARNA FUTURISTIK LAB MAYA PYTHAGORAS
+       ========================================================================== */
+    :root {
+      /* ======================================================================
+         PENGATURAN ASET OFFLINE (FOLDER assets/)
+         Struktur folder ZIP DIGITARA (index.html wajib di root):
+         📁 LabMayaPythagoras.zip
+            ├── index.html
+            └── 📁 assets/
+                ├── gambar1.mp4 (video latar Scene 1)
+                ├── gambar2.jpeg ... gambar9.jpeg
+                └── gambar10.jpeg (Petunjuk Penggunaan & Referensi)
+         ====================================================================== */
+      --bg-slide-overlay: 0.45;
+
+      --bg-navy: #060d1f;
+      --bg-deep: #0b1633;
+      --bg-panel: rgba(15, 29, 64, 0.88);
+      --bg-panel-solid: #0f1d40;
+      --bg-card: rgba(20, 39, 84, 0.82);
+      --border-glow: rgba(34, 211, 238, 0.35);
+      --border-strong: rgba(56, 189, 248, 0.65);
+
+      --neon-blue: #3b82f6;
+      --neon-cyan: #22d3ee;
+      --neon-purple: #a855f7;
+      --neon-gold: #fbbf24;
+      --neon-green: #10b981;
+      --neon-red: #f43f5e;
+
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-soft: #cbd5e1;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+
+      --shadow-neon: 0 0 24px rgba(34, 211, 238, 0.18), 0 12px 32px rgba(2, 6, 23, 0.55);
+      --shadow-btn: 0 6px 18px rgba(37, 99, 235, 0.35);
+      --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'Cascadia Code', 'Fira Code', Consolas, Monaco, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-navy);
+      color: var(--text-main);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(59, 130, 246, 0.24), transparent 38%),
+        radial-gradient(circle at 86% 12%, rgba(168, 85, 247, 0.20), transparent 36%),
+        radial-gradient(circle at 50% 92%, rgba(34, 211, 238, 0.16), transparent 42%),
+        linear-gradient(rgba(34, 211, 238, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+      background-attachment: fixed;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    /* ==========================================================================
+       LAYOUT UTAMA DASHBOARD LAB (SKALA 16:9 WIDESCREEN)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      aspect-ratio: 16 / 9;
+      width: min(98vw, calc(96vh * 16 / 9));
+      height: min(96vh, calc(98vw * 9 / 16));
+      max-width: 1280px;
+      max-height: 720px;
+      margin: auto;
+      padding: 12px 14px;
+      gap: 10px;
+      background: rgba(6, 13, 31, 0.68);
+      border: 1.5px solid rgba(34, 211, 238, 0.45);
+      border-radius: 26px;
+      box-shadow: 0 0 40px rgba(34, 211, 238, 0.16), 0 24px 60px rgba(2, 6, 23, 0.75);
+      overflow: hidden;
+    }
+
+    /* HEADER / TOP HUD RINGKAS */
+    .top-hud {
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-md);
+      padding: 7px 12px;
+      box-shadow: var(--shadow-neon);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--neon-cyan);
+      font-weight: 600;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(10, 22, 50, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .stat-pill.gold { border-color: rgba(251, 191, 36, 0.5); color: var(--neon-gold); }
+    .stat-pill.cyan { border-color: rgba(34, 211, 238, 0.5); color: var(--neon-cyan); }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      background: rgba(30, 58, 138, 0.45);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--text-main);
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background: rgba(37, 99, 235, 0.65);
+      border-color: var(--neon-cyan);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .icon-btn.primary-nav {
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      border-color: var(--neon-cyan);
+    }
+
+    /* PROGRESS BAR */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 6.66%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-cyan), var(--neon-purple));
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.65);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* MAIN STAGE / PANEL ADEGAN */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      background-color: var(--bg-panel-solid);
+      background-image:
+        linear-gradient(rgba(6, 13, 31, var(--bg-slide-overlay)), rgba(6, 13, 31, var(--bg-slide-overlay))),
+        var(--zone-glow, radial-gradient(circle at 85% 18%, rgba(34, 211, 238, 0.18), transparent 45%));
+      background-size: cover, 100% 100%;
+      background-position: center;
+      background-repeat: no-repeat;
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-neon);
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(34, 211, 238, 0.45) rgba(6, 13, 31, 0.5);
+      transition: background 0.5s ease;
+    }
+
+    .stage[data-zone="intro"] {
+      --zone-glow: radial-gradient(circle at 85% 18%, rgba(34, 211, 238, 0.22), transparent 45%),
+                   radial-gradient(circle at 12% 85%, rgba(168, 85, 247, 0.20), transparent 45%);
+    }
+    .stage[data-zone="observe"] {
+      --zone-glow: radial-gradient(circle at 82% 20%, rgba(56, 189, 248, 0.22), transparent 45%),
+                   radial-gradient(circle at 15% 80%, rgba(59, 130, 246, 0.20), transparent 45%);
+    }
+    .stage[data-zone="experiment"] {
+      --zone-glow: radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.22), transparent 45%),
+                   radial-gradient(circle at 15% 85%, rgba(34, 211, 238, 0.20), transparent 45%);
+    }
+    .stage[data-zone="proof"] {
+      --zone-glow: radial-gradient(circle at 82% 22%, rgba(168, 85, 247, 0.24), transparent 45%),
+                   radial-gradient(circle at 18% 82%, rgba(251, 191, 36, 0.18), transparent 45%);
+    }
+    .stage[data-zone="construct"] {
+      --zone-glow: radial-gradient(circle at 85% 18%, rgba(245, 158, 11, 0.22), transparent 45%),
+                   radial-gradient(circle at 12% 85%, rgba(37, 99, 235, 0.22), transparent 45%);
+    }
+    .stage[data-zone="finale"] {
+      --zone-glow: radial-gradient(circle at 50% 10%, rgba(251, 191, 36, 0.26), transparent 48%),
+                   radial-gradient(circle at 85% 85%, rgba(34, 211, 238, 0.20), transparent 45%);
+    }
+
+    .stage-bg-layer {
+      position: sticky;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: visible;
+    }
+
+    .stage-bg-canvas {
+      position: absolute;
+      top: -16px;
+      left: -20px;
+      width: calc(100% + 40px);
+      height: 580px;
+      overflow: hidden;
+      opacity: 0.45;
+    }
+
+    .bg-float-shape {
+      position: absolute;
+      color: var(--neon-cyan);
+      font-family: var(--font-mono);
+      font-weight: 900;
+      user-select: none;
+      animation: bgDrift 9s ease-in-out infinite;
+    }
+
+    .bg-float-shape.s1 { top: 8%; left: 3%; font-size: 1.4rem; opacity: 0.22; animation-delay: 0s; }
+    .bg-float-shape.s2 { top: 14%; right: 4%; font-size: 1.15rem; color: var(--neon-gold); opacity: 0.24; animation-delay: 1.8s; }
+    .bg-float-shape.s3 { bottom: 16%; left: 6%; font-size: 1.6rem; color: var(--neon-purple); opacity: 0.2; animation-delay: 3.2s; }
+    .bg-float-shape.s4 { bottom: 10%; right: 6%; font-size: 1.3rem; opacity: 0.22; animation-delay: 4.5s; }
+
+    @keyframes bgDrift {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(4deg); }
+    }
+
+    .stage::-webkit-scrollbar { width: 7px; }
+    .stage::-webkit-scrollbar-track { background: rgba(6, 13, 31, 0.45); border-radius: 99px; }
+    .stage::-webkit-scrollbar-thumb { background: rgba(34, 211, 238, 0.45); border-radius: 99px; }
+
+    /* ==========================================================================
+       SCENE VISIBILITY & ANIMASI
+       ========================================================================== */
+    .scene {
+      display: none;
+      position: relative;
+      z-index: 1;
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    .scene.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       MODE LATAR GAMBAR / VIDEO INTERAKTIF (KHUSUS SCENE 1-6, 9, 10, 12)
+       ========================================================================== */
+    .stage.img-mode {
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .stage.img-mode .stage-bg-layer {
+      display: none;
+    }
+
+    .stage.img-mode .scene.active {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .img-scene-board {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.25);
+      background: #061335;
+    }
+
+    .img-scene-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .img-missing-hint {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      background: radial-gradient(circle at center, rgba(15, 34, 77, 0.96), rgba(6, 13, 31, 0.98));
+      color: var(--neon-gold);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .img-missing-hint.show {
+      display: flex;
+    }
+
+    /* Tombol Hotspot Transparan di Atas Gambar */
+    .img-hotspot {
+      position: absolute;
+      background: transparent;
+      border: 2px solid transparent;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      padding: 0;
+      outline: none;
+      z-index: 5;
+    }
+
+    .img-hotspot:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(34, 211, 238, 0.85);
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.65);
+    }
+
+    .img-hotspot:active {
+      transform: scale(0.98);
+      background: rgba(251, 191, 36, 0.18);
+    }
+
+    .img-hotspot.pill { border-radius: 999px; }
+
+    .img-hotspot.correct {
+      background: rgba(16, 185, 129, 0.28) !important;
+      border-color: #10b981 !important;
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.85) !important;
+    }
+
+    .img-hotspot.wrong {
+      background: rgba(244, 63, 94, 0.28) !important;
+      border-color: #f43f5e !important;
+      box-shadow: 0 0 22px rgba(244, 63, 94, 0.85) !important;
+    }
+
+    .img-hotspot.locked {
+      background: rgba(6, 13, 31, 0.62) !important;
+      border-color: rgba(148, 163, 184, 0.45) !important;
+      box-shadow: none !important;
+      cursor: not-allowed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f8fafc;
+      font-size: clamp(0.8rem, 1.3vw, 1rem);
+      font-weight: 800;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    .img-hotspot.locked:hover,
+    .img-hotspot.locked:active {
+      transform: none;
+      background: rgba(244, 63, 94, 0.32) !important;
+      border-color: rgba(244, 63, 94, 0.75) !important;
+    }
+
+    .btn-inline-map {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid #fbbf24;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #0b1633;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-inline-map:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Input Overlay Presisi di Atas Gambar */
+    .img-input {
+      position: absolute;
+      z-index: 6;
+      border: 2px solid transparent;
+      border-radius: 999px;
+      padding: 0 18px;
+      font-family: inherit;
+      font-size: clamp(0.82rem, 1.5vw, 1.15rem);
+      font-weight: 800;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .img-input.light-box {
+      background: rgba(248, 250, 252, 0.94);
+      color: #0f172a;
+      text-align: center;
+    }
+
+    .img-input.dark-box {
+      background: rgba(6, 20, 56, 0.92);
+      color: #ffffff;
+      border-radius: 18px;
+      border-color: rgba(34, 211, 238, 0.55);
+    }
+
+    .img-input:focus {
+      border-color: var(--neon-gold);
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.65);
+    }
+
+    /* Badge & Umpan Balik di Atas Gambar */
+    .img-mission-badge {
+      position: absolute;
+      top: 8%;
+      right: 4%;
+      font-size: clamp(0.9rem, 1.6vw, 1.25rem);
+      pointer-events: none;
+    }
+
+    .img-station-badge {
+      position: absolute;
+      z-index: 6;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: clamp(0.62rem, 1.02vw, 0.78rem);
+      font-weight: 800;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .status-done { background: rgba(16, 185, 129, 0.25); color: #34d399; border: 1px solid #10b981; }
+    .status-open { background: rgba(251, 191, 36, 0.22); color: #fbbf24; border: 1px solid #f59e0b; }
+    .status-locked { background: rgba(15, 23, 42, 0.88); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.55); }
+
+    .img-feedback {
+      position: absolute;
+      left: 50%;
+      bottom: 2.5%;
+      transform: translateX(-50%);
+      width: min(92%, 780px);
+      z-index: 15;
+      margin-top: 0 !important;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 28px rgba(2, 6, 23, 0.8);
+      text-align: center;
+    }
+
+    .s6-area-tag {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: rgba(6, 13, 31, 0.9);
+      border: 1.5px solid var(--neon-gold);
+      color: var(--neon-gold);
+      font-family: var(--font-mono);
+      font-size: clamp(0.65rem, 1.15vw, 0.9rem);
+      font-weight: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      z-index: 6;
+    }
+
+    .s6-area-tag.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.04);
+    }
+
+    .s6-img-readout {
+      position: absolute;
+      left: 57.2%;
+      top: 55.2%;
+      width: 38.8%;
+      height: 16.4%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      padding: 4px 10px;
+      font-size: clamp(0.62rem, 1.05vw, 0.86rem);
+      color: #e0f2fe;
+      font-weight: 700;
+      line-height: 1.3;
+      overflow: hidden;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .s6-img-readout > div {
+      width: 100%;
+    }
+
+    .s12-door-overlay {
+      position: absolute;
+      left: 5.5%;
+      top: 22.5%;
+      width: 44%;
+      height: 55.5%;
+      border-radius: 14px;
+      background: radial-gradient(circle at center, rgba(16, 185, 129, 0.92), rgba(6, 78, 59, 0.94));
+      border: 2px solid #34d399;
+      box-shadow: 0 0 32px rgba(16, 185, 129, 0.75);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      opacity: 0;
+      transform: scale(0.92);
+      pointer-events: none;
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 7;
+    }
+
+    .s12-door-overlay.open {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ==========================================================================
+       KOMPONEN UI STANDAR (SCENE 7, 8, 11, 13, 14, 15 & MODAL)
+       ========================================================================== */
+    .scene-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .scene-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: var(--neon-cyan);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .scene-title {
+      font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+      font-weight: 900;
+      color: #ffffff;
+      margin-top: 4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.35);
+    }
+
+    .panel-card.glow {
+      border-color: var(--border-strong);
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.15), 0 8px 24px rgba(2, 6, 23, 0.45);
+    }
+
+    .robo-dialogue {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(15, 29, 64, 0.85);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .robo-avatar-wrap {
+      flex-shrink: 0;
+    }
+
+    .robo-name {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: var(--neon-cyan);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .robo-text {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+    }
+
+    .svg-box {
+      background: rgba(6, 13, 31, 0.8);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      max-height: 230px;
+      height: auto;
+      display: block;
+    }
+
+    /* TOMBOL */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #ffffff;
+      border-color: rgba(34, 211, 238, 0.6);
+      box-shadow: var(--shadow-btn);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #0b1633;
+      border-color: #fde68a;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #ffffff;
+      border-color: rgba(216, 180, 254, 0.5);
+    }
+
+    .btn-outline {
+      background: rgba(15, 29, 64, 0.65);
+      color: var(--text-main);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    /* INPUT & SLIDER */
+    .input-field {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(6, 13, 31, 0.88);
+      border: 1.5px solid rgba(56, 189, 248, 0.4);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.3);
+    }
+
+    textarea.input-field {
+      min-height: 62px;
+      resize: vertical;
+    }
+
+    .slider-group {
+      margin-bottom: 12px;
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--neon-cyan);
+      cursor: pointer;
+    }
+
+    .formula-display {
+      background: rgba(6, 13, 31, 0.9);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: #e0f2fe;
+      line-height: 1.55;
+    }
+
+    /* TABEL DATA EKSPERIMEN */
+    .data-table-wrap {
+      margin-top: 12px;
+      max-height: 155px;
+      overflow-y: auto;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .lab-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    .lab-table th, .lab-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+    }
+
+    .lab-table th {
+      background: rgba(15, 29, 64, 0.95);
+      color: var(--neon-cyan);
+      position: sticky;
+      top: 0;
+    }
+
+    /* DRAG AND DROP (SCENE 8) */
+    .dnd-bank, .dnd-slots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-height: 68px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(6, 13, 31, 0.65);
+      border: 1px dashed rgba(56, 189, 248, 0.4);
+    }
+
+    .dnd-card {
+      width: 68px;
+      height: 54px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1d4ed8, #0891b2);
+      border: 2px solid var(--neon-cyan);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      cursor: grab;
+      user-select: none;
+      box-shadow: 0 4px 14px rgba(34, 211, 238, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .dnd-card:hover { transform: scale(1.06); }
+
+    .dnd-slot {
+      width: 76px;
+      height: 60px;
+      border-radius: 12px;
+      background: rgba(15, 29, 64, 0.85);
+      border: 2px dashed rgba(251, 191, 36, 0.55);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dnd-slot.drag-over {
+      background: rgba(34, 211, 238, 0.2);
+      border-color: var(--neon-cyan);
+    }
+
+    /* QUIZ OPTIONS */
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .quiz-opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(15, 29, 64, 0.78);
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--neon-cyan);
+      background: rgba(30, 58, 138, 0.75);
+    }
+
+    .quiz-opt.selected {
+      border-color: var(--neon-gold);
+      background: rgba(245, 158, 11, 0.22);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--neon-green);
+      background: rgba(16, 185, 129, 0.24);
+      color: #d1fae5;
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--neon-red);
+      background: rgba(244, 63, 94, 0.24);
+      color: #ffe4e6;
+    }
+
+    .opt-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(34, 211, 238, 0.2);
+      color: var(--neon-cyan);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* FEEDBACK BOX */
+    .feedback-box {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .feedback-box.show { display: block; }
+    .feedback-box.success {
+      background: rgba(6, 78, 59, 0.88);
+      border: 1.5px solid var(--neon-green);
+      color: #ecfdf5;
+    }
+    .feedback-box.error {
+      background: rgba(136, 19, 55, 0.88);
+      border: 1.5px solid var(--neon-red);
+      color: #fff1f2;
+    }
+    .feedback-box.info {
+      background: rgba(30, 58, 138, 0.88);
+      border: 1.5px solid var(--neon-cyan);
+      color: #e0f2fe;
+    }
+
+    /* SERTIFIKAT (SCENE 14) */
+    .certificate-frame {
+      background: linear-gradient(145deg, #0b193d, #12285e, #091432);
+      border: 3px double var(--neon-gold);
+      border-radius: 20px;
+      padding: 22px 26px;
+      text-align: center;
+      box-shadow: 0 0 36px rgba(251, 191, 36, 0.18);
+    }
+
+    .cert-ribbon {
+      display: inline-block;
+      padding: 5px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid var(--neon-gold);
+      color: var(--neon-gold);
+      font-size: 0.8rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      margin-bottom: 10px;
+    }
+
+    .cert-name {
+      font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+      font-weight: 900;
+      color: #ffffff;
+      margin: 6px 0;
+      text-shadow: 0 0 18px rgba(34, 211, 238, 0.55);
+    }
+
+    .cert-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .cert-stat {
+      background: rgba(6, 13, 31, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 10px 8px;
+    }
+
+    .cert-stat-val {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--neon-gold);
+    }
+
+    .cert-stat-lbl {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* MOOD REFLEKSI */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mood-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(15, 29, 64, 0.75);
+      border: 1.5px solid rgba(56, 189, 248, 0.3);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mood-btn.active {
+      border-color: var(--neon-gold);
+      background: rgba(245, 158, 11, 0.22);
+      color: var(--neon-gold);
+    }
+
+    .ai-badge-box {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      color: #e0f2fe;
+      font-weight: 700;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: min(94vw, 440px);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #0f1d40;
+      border: 1.5px solid var(--neon-cyan);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-box.modal-wide {
+      width: min(94vw, 640px);
+    }
+
+    .modal-img-box {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      width: min(94vw, calc(90vh * 16 / 9), 1120px);
+      max-height: 90vh;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid var(--neon-cyan);
+      box-shadow: 0 0 36px rgba(34, 211, 238, 0.35), 0 20px 55px rgba(0, 0, 0, 0.8);
+      background: #061335;
+    }
+
+    .guide-section {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(6, 13, 31, 0.55);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .guide-section h4 {
+      color: var(--neon-cyan);
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .guide-section ol {
+      padding-left: 20px;
+      font-size: 0.88rem;
+      color: var(--text-soft);
+      display: grid;
+      gap: 6px;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translate(-50%, 24px);
+      background: rgba(15, 29, 64, 0.95);
+      border: 1.5px solid var(--neon-gold);
+      color: var(--neon-gold);
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 800;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+      z-index: 150;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* RESPONSIF PONSEL */
+    @media (max-width: 768px) {
+      body { padding: 4px; align-items: stretch; }
+      .app-shell {
+        aspect-ratio: auto;
+        width: 100%;
+        height: 98vh;
+        max-height: none;
+        border-radius: 16px;
+        padding: 8px;
+      }
+      .grid-2, .quiz-options { grid-template-columns: 1fr; }
+      .cert-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* MODE CETAK / SIMPAN PDF SERTIFIKAT */
+    @media print {
+      body { background: #ffffff !important; padding: 0 !important; display: block !important; }
+      .app-shell {
+        aspect-ratio: auto !important;
+        width: 100% !important;
+        height: auto !important;
+        max-width: none !important;
+        max-height: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+      }
+      .top-hud, .no-print, .stage-bg-layer, .toast, .modal-backdrop { display: none !important; }
+      .stage { border: none !important; box-shadow: none !important; background: #ffffff !important; overflow: visible !important; padding: 0 !important; }
+      .certificate-frame {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 4px double #b45309 !important;
+        box-shadow: none !important;
+      }
+      .cert-name, .certificate-frame h2, .cert-stat-val { color: #0f172a !important; text-shadow: none !important; }
+      .certificate-frame p, .cert-stat-lbl { color: #334155 !important; }
+      .cert-stat { background: #f8fafc !important; border-color: #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =========================================================
+         HEADER RINGKAS (TANPA TOMBOL PETA/15 SCENE/NEON/RESET & TANPA BAR BAWAH)
+         ========================================================= -->
+    <header class="top-hud">
+      <div class="hud-row">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <polygon points="4,20 4,5 20,20" stroke="#ffffff" stroke-width="2.4" fill="rgba(34,211,238,0.35)"/>
+              <rect x="4" y="15" width="5" height="5" stroke="#fbbf24" stroke-width="1.8"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">LAB MAYA PYTHAGORAS</div>
+            <div class="brand-sub">Misi Arsitek Cilik • Kelas VIII MTs</div>
+          </div>
+        </div>
+
+        <div class="hud-stats">
+          <div class="stat-pill cyan">👤 <span id="hud-name">Penjelajah</span></div>
+          <div class="stat-pill gold">🏆 <span id="hud-points">0</span> Poin</div>
+          <div class="stat-pill gold">⭐ <span id="hud-stars">0</span>/5</div>
+        </div>
+
+        <div class="hud-actions">
+          <button class="icon-btn" id="btn-sound" onclick="toggleSound()">🔊 Suara</button>
+          <button class="icon-btn" id="btn-prev" onclick="prevScene()">⬅️ Kembali</button>
+          <button class="icon-btn primary-nav" id="btn-next" onclick="nextScene()">Lanjut ➡️</button>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         AREA UTAMA 15 ADEGAN
+         ========================================================= -->
+    <main class="stage" id="stage" data-zone="intro">
+      <!-- Dekorasi Hologram Melayang (Aktif pada scene non-gambar) -->
+      <div class="stage-bg-layer" aria-hidden="true">
+        <div class="stage-bg-canvas">
+          <div class="bg-float-shape s1">a² + b² = c²</div>
+          <div class="bg-float-shape s2">90° ⊿</div>
+          <div class="bg-float-shape s3">3 : 4 : 5</div>
+          <div class="bg-float-shape s4">c = √(a² + b²)</div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           SCENE 1 — PINTU MASUK LAB MAYA (VIDEO LATAR: assets/gambar1.mp4)
+           ========================================================= -->
+      <section class="scene active" id="scene-1">
+        <div class="img-scene-board">
+          <video
+            id="scene1-video"
+            src="assets/gambar1.mp4"
+            class="img-scene-bg"
+            autoplay
+            loop
+            muted
+            playsinline
+            onerror="handleImgError(this, 'assets/gambar1.mp4')"
+          ></video>
+          <div class="img-missing-hint"></div>
+
+          <!-- Kolom Input Nama Siswa -->
+          <input
+            type="text"
+            id="student-name-input"
+            class="img-input light-box"
+            placeholder="Contoh: Ahmad / Aisyah"
+            style="left: 51.5%; top: 69.2%; width: 39.2%; height: 7.4%;"
+            onkeydown="if(event.key==='Enter') startAdventure()"
+          />
+
+          <!-- Tombol MULAI PETUALANGAN -->
+          <button
+            class="img-hotspot pill"
+            style="left: 42%; top: 81.5%; width: 27.6%; height: 14%;"
+            onclick="startAdventure()"
+            aria-label="Mulai Petualangan"
+            title="Mulai Petualangan"
+          ></button>
+
+          <!-- Tombol PETUNJUK & REFERENSI -->
+          <button
+            class="img-hotspot pill"
+            style="left: 71.5%; top: 82%; width: 26.2%; height: 13.5%;"
+            onclick="openGuideModal()"
+            aria-label="Petunjuk dan Referensi"
+            title="Petunjuk & Referensi"
+          ></button>
+
+          <div id="name-error" class="feedback-box error img-feedback">
+            <strong>⚠️ Masukkan namamu dulu!</strong> Ketik nama Arsitek Cilik pada kolom yang tersedia sebelum memulai petualangan.
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCENE 2 — SAMBUTAN ASISTEN LAB (LATAR: assets/gambar2.jpeg)
+           ========================================================= -->
+      <section class="scene" id="scene-2">
+        <div class="img-scene-board">
+          <img src="assets/gambar2.jpeg" alt="Sambutan RoboMath Asisten Laboratorium" class="img-scene-bg" onerror="handleImgError(this, 'assets/gambar2.jpeg')" />
+          <div class="img-missing-hint"></div>
+
+          <div style="position:absolute; left:52%; top:7.2%; width:42%; text-align:right; font-size:clamp(0.7rem,1.15vw,0.9rem); font-weight:800; color:#fde047; text-shadow:0 2px 8px rgba(0,0,0,0.85); pointer-events:none;">
+            Halo, <span class="student-name-inline">Penjelajah</span>! 👋
+          </div>
+
+          <button
+            class="img-hotspot pill"
+            style="left: 58.2%; top: 75%; width: 32.5%; height: 13.5%;"
+            onclick="goToScene(3)"
+            aria-label="Lanjut ke Misi Hari Ini"
+            title="Lanjut ke Misi Hari Ini"
+          ></button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCENE 3 — MISI HARI INI (LATAR: assets/gambar3.jpeg)
+           ========================================================= -->
+      <section class="scene" id="scene-3">
+        <div class="img-scene-board">
+          <img src="assets/gambar3.jpeg" alt="Misi Hari Ini Lab Maya Pythagoras" class="img-scene-bg" onerror="handleImgError(this, 'assets/gambar3.jpeg')" />
+          <div class="img-missing-hint"></div>
+
+          <button class="img-hotspot" style="left:8.5%; top:20.5%; width:41%; height:27%;" onclick="toggleMissionCheck(0)" title="Tandai Misi 1">
+            <span class="img-mission-badge" id="mcheck-0">⬜</span>
+          </button>
+          <button class="img-hotspot" style="left:50.5%; top:20.5%; width:42%; height:27%;" onclick="toggleMissionCheck(1)" title="Tandai Misi 2">
+            <span class="img-mission-badge" id="mcheck-1">⬜</span>
+          </button>
+          <button class="img-hotspot" style="left:8.5%; top:48.5%; width:41%; height:27%;" onclick="toggleMissionCheck(2)" title="Tandai Misi 3">
+            <span class="img-mission-badge" id="mcheck-2">⬜</span>
+          </button>
+          <button class="img-hotspot" style="left:50.5%; top:48.5%; width:42%; height:27%;" onclick="toggleMissionCheck(3)" title="Tandai Misi 4">
+            <span class="img-mission-badge" id="mcheck-3">⬜</span>
+          </button>
+
+          <button
+            class="img-hotspot pill"
+            style="left: 60%; top: 77%; width: 38.5%; height: 14.5%;"
+            onclick="goToScene(4)"
+            aria-label="Buka Peta Laboratorium"
+            title="Buka Peta Laboratorium"
+          ></button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCENE 4 — PETA LABORATORIUM (LATAR: assets/gambar4.jpeg)
+           ========================================================= -->
+      <section class="scene" id="scene-4">
+        <div class="img-scene-board">
+          <img src="assets/gambar4.jpeg" alt="Peta Laboratorium Pythagoras" class="img-scene-bg" onerror="handleImgError(this, 'assets/gambar4.jpeg')" />
+          <div class="img-missing-hint"></div>
+
+          <div id="map-progress-pill" class="stat-pill gold" style="position:absolute; right:2.5%; top:3.2%; z-index:6; font-size:clamp(0.65rem,1.05vw,0.8rem);">
+            Progres Stasiun: 0 / 4 Selesai
+          </div>
+
+          <span class="img-station-badge status-open" id="station-status-1" style="left:36%; top:29%;">🔓 Siap Dijelajahi</span>
+          <span class="img-station-badge status-locked" id="station-status-2" style="left:75%; top:29%;">🔒 Terkunci</span>
+          <span class="img-station-badge status-locked" id="station-status-3" style="left:36%; top:63%;">🔒 Terkunci</span>
+          <span class="img-station-badge status-locked" id="station-status-4" style="left:75%; top:63%;">🔒 Terkunci</span>
+
+          <button class="img-hotspot pill" id="station-card-1" style="left:29.2%; top:42.5%; width:23.2%; height:9%;" onclick="enterStation(1)" title="Masuk Stasiun 1: Pengamatan"></button>
+          <button class="img-hotspot pill locked" id="station-card-2" style="left:70.2%; top:42.5%; width:23.2%; height:9%;" onclick="enterStation(2)" title="Stasiun 2: Eksperimen (Terkunci)"></button>
+          <button class="img-hotspot pill locked" id="station-card-3" style="left:29.2%; top:76.5%; width:23.2%; height:9%;" onclick="enterStation(3)" title="Stasiun 3: Pembuktian (Terkunci)"></button>
+          <button class="img-hotspot pill locked" id="station-card-4" style="left:70.2%; top:76.5%; width:23.2%; height:9%;" onclick="enterStation(4)" title="Stasiun 4: Konstruksi (Terkunci)"></button>
+
+          <button
+            class="btn btn-gold"
+            id="btn-s4-eval"
+            style="display:none; position:absolute; left:50%; bottom:3.2%; transform:translateX(-50%); z-index:12; padding:8px 20px; border-radius:999px; font-size:clamp(0.76rem,1.2vw,0.92rem);"
+            onclick="goToScene(13)"
+          >
+            🏆 SEMUA STASIUN SELESAI! LANJUT KE EVALUASI AKHIR ➡️
+          </button>
+
+          <div id="s4-feedback" class="feedback-box error img-feedback"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCENE 5 — STASIUN PENGAMATAN (LATAR: assets/gambar5.jpeg)
+           ========================================================= -->
+      <section class="scene" id="scene-5">
+        <div class="img-scene-board">
+          <img src="assets/gambar5.jpeg" alt="Temukan Sisi Miring Segitiga ABC" class="img-scene-bg" onerror="handleImgError(this, 'assets/gambar5.jpeg')" />
+          <div class="img-missing-hint"></div>
+
+          <svg viewBox="0 0 1600 900" style="position:absolute; inset:0; width:100%; height:100%; z-index:5; pointer-events:none;">
+            <line x1="272" y1="368" x2="272" y2="706" stroke="transparent" stroke-width="34" style="pointer-events:stroke; cursor:pointer;" onclick="checkScene5('AB')"/>
+            <line x1="272" y1="706" x2="710" y2="706" stroke="transparent" stroke-width="34" style="pointer-events:stroke; cursor:pointer;" onclick="checkScene5('BC')"/>
+            <line id="s5-line-AC" x1="272" y1="368" x2="710" y2="706" stroke="transparent" stroke-width="34" stroke-linecap="round" style="pointer-events:stroke; cursor:pointer;" onclick="checkScene5('AC')"/>
+          </svg>
+
+          <button class="img-hotspot pill" style="left:57%; top:57.5%; width:38%; height:8.5%;" onclick="checkScene5('AB')" aria-label="Sisi AB (Sisi Tegak)"></button>
+          <button class="img-hotspot pill" style="left:57%; top:68%; width:38%; height:8.5%;" onclick="checkScene5('BC')" aria-label="Sisi BC (Sisi Alas)"></button>
+          <button class="img-hotspot pill" style="left:57%; top:78.5%; width:38%; height:8.5%;" onclick="checkScene5('AC')" aria-label="Sisi AC (Di depan sudut B)"></button>
+
+          <div id="s5-feedback" class="feedback-box img-feedback"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCENE 6 — LABORATORIUM PERSEGI (LATAR: assets/gambar6.jpeg)
+           ========================================================= -->
+      <section class="scene" id="scene-6">
+        <div class="img-scene-board">
+          <img src="assets/gambar6.jpeg" alt="Rahasia Luas Tiga Persegi 3, 4, dan 5" class="img-scene-bg" onerror="handleImgError(this, 'assets/gambar6.jpeg')" />
+          <div class="img-missing-hint"></div>
+
+          <div id="s6-area-a" class="s6-area-tag" style="left: 17.5%; top: 63.5%;">3² = 9</div>
+          <div id="s6-area-b" class="s6-area-tag" style="left: 27.3%; top: 79.8%;">4² = 16</div>
+          <div id="s6-area-c" class="s6-area-tag" style="left: 31.8%; top: 53.5%;">5² = 25</div>
+
+          <div class="s6-img-readout" id="s6-readout">
+            Tekan tombol "TAMPILKAN LUAS" untuk menghitung petak satuan pada setiap persegi!
+          </div>
+
+          <button class="img-hotspot" style="left:56.8%; top:75.5%; width:23.8%; height:10.2%;" onclick="revealScene6Areas()" aria-label="Tampilkan Luas"></button>
+          <button class="img-hotspot" style="left:81.2%; top:75.5%; width:15.6%; height:10.2%;" onclick="resetScene6Areas()" aria-label="Sembunyikan"></button>
+
+          <div id="s6-feedback" class="feedback-box img-feedback"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCENE 7 — EKSPERIMEN MENGUBAH UKURAN
+           ========================================================= -->
+      <section class="scene" id="scene-7">
+        <div class="scene-header">
+          <div>
+            <span class="scene-badge">🧪 Scene 7 • Stasiun Eksperimen Dinamis</span>
+            <h2 class="scene-title">Eksperimen Mengubah Ukuran Segitiga</h2>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="svg-box" style="margin-bottom: 12px;">
+              <svg id="s7-svg" viewBox="0 0 380 260" aria-label="Simulasi Segitiga Siku-Siku Dinamis"></svg>
+            </div>
+
+            <div class="panel-card">
+              <div style="font-weight: 800; color: var(--neon-gold); margin-bottom: 6px;">
+                🔍 Pertanyaan Investigasi:
+              </div>
+              <p style="font-size: 0.9rem; margin-bottom: 8px;">
+                "Apa yang terjadi pada panjang sisi miring (c) ketika kedua sisi siku-siku (a dan b) diperbesar?"
+              </p>
+              <div style="display: grid; gap: 7px;">
+                <button class="quiz-opt" onclick="checkScene7Investigation(this, true)">
+                  <span class="opt-letter">A</span> Panjang sisi miring (c) ikut bertambah besar, dan c² selalu sama dengan a² + b².
+                </button>
+                <button class="quiz-opt" onclick="checkScene7Investigation(this, false)">
+                  <span class="opt-letter">B</span> Panjang sisi miring (c) tetap sama meskipun a dan b diperbesar.
+                </button>
+                <button class="quiz-opt" onclick="checkScene7Investigation(this, false)">
+                  <span class="opt-letter">C</span> Panjang sisi miring (c) menjadi lebih kecil daripada sisi a dan b.
+                </button>
+              </div>
+              <div id="s7-inv-feedback" class="feedback-box"></div>
+            </div>
+          </div>
+
+          <div class="panel-card glow">
+            <h3 style="color: var(--neon-cyan); margin-bottom: 10px;">🎛️ Panel Kontrol Eksperimen</h3>
+
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="slider-a" style="color: #60a5fa;">Panjang Sisi Tegak (a)</label>
+                <span class="stat-pill cyan"><span id="val-a">3</span> satuan</span>
+              </div>
+              <input type="range" id="slider-a" min="1" max="12" step="1" value="3" oninput="updateScene7()" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="slider-b" style="color: #34d399;">Panjang Sisi Alas (b)</label>
+                <span class="stat-pill cyan"><span id="val-b">4</span> satuan</span>
+              </div>
+              <input type="range" id="slider-b" min="1" max="12" step="1" value="4" oninput="updateScene7()" />
+            </div>
+
+            <div class="formula-display" id="s7-calc"></div>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;">
+              <button class="btn btn-primary" onclick="startScene7Experiment()">▶ MULAI EKSPERIMEN</button>
+              <button class="btn btn-gold" onclick="recordScene7Result()">📝 CATAT HASIL</button>
+              <button class="btn btn-outline" onclick="resetScene7()">🔄 ULANGI</button>
+            </div>
+
+            <div class="data-table-wrap">
+              <table class="lab-table">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>a</th>
+                    <th>b</th>
+                    <th>a² + b²</th>
+                    <th>c = √(a²+b²)</th>
+                  </tr>
+                </thead>
+                <tbody id="s7-table-body">
+                  <tr><td colspan="5" style="color: var(--text-muted);">Belum ada data dicatat. Geser slider lalu klik CATAT HASIL!</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div id="s7-station-complete" class="feedback-box success" style="margin-top: 12px;">
+              <strong>🎉 Stasiun 2 (Eksperimen) Selesai!</strong> Kamu sudah mengamati luas persegi dan mencatat data eksperimen.<br>
+              <button class="btn-inline-map" onclick="goToScene(4)">🗺️ Kembali ke Peta (Pilih Stasiun 3) ➡️</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCENE 8 — TEMUKAN RUMUS PYTHAGORAS (DRAG & DROP / KLIK)
+           ========================================================= -->
+      <section class="scene" id="scene-8">
+        <div class="scene-header">
+          <div>
+            <span class="scene-badge">🧩 Scene 8 • Stasiun Pembuktian</span>
+            <h2 class="scene-title">Temukan Rumus Teorema Pythagoras</h2>
+          </div>
+        </div>
+
+        <div class="robo-dialogue">
+          <div class="robo-avatar-wrap" data-robo="small"></div>
+          <div>
+            <div class="robo-name">RoboMath</div>
+            <div class="robo-text">Seret (<em>drag-and-drop</em>) atau klik kartu di bawah untuk menyusun rumus hubungan sisi <strong>a</strong>, <strong>b</strong>, dan sisi miring <strong>c</strong> menjadi <strong>a² + b² = c²</strong>!</div>
+          </div>
+        </div>
+
+        <div class="panel-card glow" style="display: grid; gap: 14px;">
+          <div>
+            <div style="font-weight: 800; color: var(--neon-cyan); margin-bottom: 8px; text-align: center;">
+              📦 Bank Kartu Simbol (Seret atau Klik untuk Memasukkan)
+            </div>
+            <div class="dnd-bank" id="dnd-bank"></div>
+          </div>
+
+          <div>
+            <div style="font-weight: 800; color: var(--neon-gold); margin-bottom: 8px; text-align: center;">
+              🎯 Susun Rumus di Sini (Klik Slot untuk Mengeluarkan Kartu)
+            </div>
+            <div class="dnd-slots">
+              <div class="dnd-slot" data-slot="0" onclick="removeFromSlot(0)">Slot 1</div>
+              <div class="dnd-slot" data-slot="1" onclick="removeFromSlot(1)">Slot 2</div>
+              <div class="dnd-slot" data-slot="2" onclick="removeFromSlot(2)">Slot 3</div>
+              <div class="dnd-slot" data-slot="3" onclick="removeFromSlot(3)">Slot 4</div>
+              <div class="dnd-slot" data-slot="4" onclick="removeFromSlot(4)">Slot 5</div>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-gold" onclick="checkScene8Formula()">✅ PERIKSA RUMUS</button>
+            <button class="btn btn-outline" onclick="resetScene8()">🔄 Susun Ulang</button>
+          </div>
+
+          <div id="s8-feedback" class="feedback-box"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCENE 9 — UJI PEMAHAMAN (LATAR: assets/gambar7.jpeg)
+           ========================================================= -->
+      <section class="scene" id="scene-9">
+        <div class="img-scene-board">
+          <img src="assets/gambar7.jpeg" alt="Latihan Cepat Teorema Pythagoras" class="img-scene-bg" onerror="handleImgError(this, 'assets/gambar7.jpeg')" />
+          <div class="img-missing-hint"></div>
+
+          <div id="s9-options">
+            <button class="img-hotspot pill quiz-opt" style="left:55.5%; top:38%; width:40.8%; height:10%;" onclick="checkScene9(this, 'A')" aria-label="Pilihan A: 9 cm"></button>
+            <button class="img-hotspot pill quiz-opt" style="left:55.5%; top:50%; width:40.8%; height:10%;" onclick="checkScene9(this, 'B')" aria-label="Pilihan B: 10 cm"></button>
+            <button class="img-hotspot pill quiz-opt" style="left:55.5%; top:62%; width:40.8%; height:10%;" onclick="checkScene9(this, 'C')" aria-label="Pilihan C: 12 cm"></button>
+            <button class="img-hotspot pill quiz-opt" style="left:55.5%; top:74%; width:40.8%; height:10%;" onclick="checkScene9(this, 'D')" aria-label="Pilihan D: 14 cm"></button>
+          </div>
+
+          <div id="s9-feedback" class="feedback-box img-feedback"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCENE 10 — TANTANGAN ARSITEK (LATAR: assets/gambar8.jpeg)
+           ========================================================= -->
+      <section class="scene" id="scene-10">
+        <div class="img-scene-board">
+          <img src="assets/gambar8.jpeg" alt="Menghitung Panjang Tangga" class="img-scene-bg" onerror="handleImgError(this, 'assets/gambar8.jpeg')" />
+          <div class="img-missing-hint"></div>
+
+          <input
+            type="number"
+            id="s10-input"
+            class="img-input dark-box"
+            placeholder="Ketik angka..."
+            style="left: 55.2%; top: 66.2%; width: 27.2%; height: 11.2%;"
+            onkeydown="if(event.key==='Enter') checkScene10()"
+          />
+
+          <button
+            class="img-hotspot"
+            style="left: 83.4%; top: 66.2%; width: 14%; height: 11.2%; border-radius: 22px;"
+            onclick="checkScene10()"
+            aria-label="Periksa Jawaban Panjang Tangga"
+          ></button>
+
+          <div id="s10-feedback" class="feedback-box img-feedback"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCENE 11 — BANGUN RANCANGANMU (DENAH GEDUNG)
+           ========================================================= -->
+      <section class="scene" id="scene-11">
+        <div class="scene-header">
+          <div>
+            <span class="scene-badge">📐 Scene 11 • Bangun Rancanganmu</span>
+            <h2 class="scene-title">Diagonal Denah Gedung Persegi Panjang</h2>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="svg-box" style="margin-bottom: 10px;">
+              <svg id="s11-svg" viewBox="0 0 380 250" aria-label="Denah gedung persegi panjang dengan diagonal"></svg>
+            </div>
+
+            <div class="panel-card">
+              <div style="font-weight: 800; color: var(--neon-cyan); margin-bottom: 8px;">
+                🎛️ Eksplorasi Ukuran Denah (Opsional)
+              </div>
+              <div class="slider-group">
+                <div class="slider-header">
+                  <label for="s11-p">Panjang Gedung (p)</label>
+                  <span class="stat-pill cyan"><span id="s11-p-val">24</span> m</span>
+                </div>
+                <input type="range" id="s11-p" min="6" max="40" value="24" oninput="updateScene11Blueprint()" />
+              </div>
+              <div class="slider-group" style="margin-bottom: 8px;">
+                <div class="slider-header">
+                  <label for="s11-l">Lebar Gedung (l)</label>
+                  <span class="stat-pill cyan"><span id="s11-l-val">18</span> m</span>
+                </div>
+                <input type="range" id="s11-l" min="6" max="30" value="18" oninput="updateScene11Blueprint()" />
+              </div>
+              <div class="formula-display" id="s11-live-calc"></div>
+            </div>
+          </div>
+
+          <div class="panel-card glow">
+            <h3 style="color: var(--neon-gold); margin-bottom: 10px;">Tantangan Rancangan Utama</h3>
+            <p style="color: var(--text-soft); margin-bottom: 12px;">
+              Kamu merancang denah gedung berbentuk persegi panjang dengan ukuran:
+            </p>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+              <span class="stat-pill cyan">Panjang = 24 meter</span>
+              <span class="stat-pill cyan">Lebar = 18 meter</span>
+            </div>
+            <label for="s11-input" style="display:block; font-weight:800; margin-bottom:8px; color:#fff;">
+              Hitunglah panjang diagonal denah gedung tersebut (meter):
+            </label>
+            <div style="display: flex; gap: 10px;">
+              <input type="number" id="s11-input" class="input-field" placeholder="Masukkan hasil..." onkeydown="if(event.key==='Enter') checkScene11()" />
+              <button class="btn btn-primary" onclick="checkScene11()">PERIKSA</button>
+            </div>
+            <button class="btn btn-outline" style="margin-top: 10px; width: 100%;" onclick="resetScene11ToMission()">
+              🎯 Kembalikan Denah ke 24 m × 18 m
+            </button>
+            <div id="s11-feedback" class="feedback-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCENE 12 — MISI RAHASIA (LATAR: assets/gambar9.jpeg)
+           ========================================================= -->
+      <section class="scene" id="scene-12">
+        <div class="img-scene-board">
+          <img src="assets/gambar9.jpeg" alt="Buka Pintu Brankas Laboratorium" class="img-scene-bg" onerror="handleImgError(this, 'assets/gambar9.jpeg')" />
+          <div class="img-missing-hint"></div>
+
+          <div class="s12-door-overlay" id="s12-door-overlay">
+            <div style="font-size: clamp(1.8rem, 3.6vw, 3rem); margin-bottom: 6px;">🔓</div>
+            <div style="font-size: clamp(1rem, 2vw, 1.55rem); font-weight: 900; color: #fde047;">✨ AKSES DITERIMA ✨</div>
+            <div style="font-size: clamp(0.8rem, 1.3vw, 1rem); color: #d1fae5; font-weight: 700; margin-top: 4px;">
+              Pintu Brankas Terbuka! Lanjut ke Evaluasi Akhir!
+            </div>
+          </div>
+
+          <input
+            type="number"
+            id="s12-input"
+            class="img-input dark-box"
+            placeholder="Masukkan kode c..."
+            style="left: 54.5%; top: 66.2%; width: 27.5%; height: 12.2%;"
+            onkeydown="if(event.key==='Enter') checkScene12()"
+          />
+
+          <button
+            class="img-hotspot"
+            style="left: 83.2%; top: 65.5%; width: 14%; height: 13.5%; border-radius: 20px;"
+            onclick="checkScene12()"
+            aria-label="Buka Pintu Brankas"
+          ></button>
+
+          <div id="s12-feedback" class="feedback-box img-feedback"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCENE 13 — EVALUASI AKHIR (5 SOAL BERTAHAP)
+           ========================================================= -->
+      <section class="scene" id="scene-13">
+        <div class="scene-header">
+          <div>
+            <span class="scene-badge">🏆 Scene 13 • Evaluasi Akhir</span>
+            <h2 class="scene-title">Ujian Sertifikasi Arsitek Cilik (5 Soal)</h2>
+          </div>
+          <div class="stat-pill gold" id="eval-status-pill">Belum Dinilai</div>
+        </div>
+
+        <div class="robo-dialogue">
+          <div class="robo-avatar-wrap" data-robo="small"></div>
+          <div>
+            <div class="robo-name">RoboMath</div>
+            <div class="robo-text">Jawablah kelima soal evaluasi berikut dengan teliti! Setelah selesai, klik <strong>PERIKSA &amp; HITUNG SKOR</strong> untuk melihat nilai dan pembahasan lengkapnya.</div>
+          </div>
+        </div>
+
+        <div id="eval-container" style="display: grid; gap: 14px;"></div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px;">
+          <button class="btn btn-gold" id="btn-submit-eval" onclick="submitEvaluation()">✅ PERIKSA &amp; HITUNG SKOR</button>
+          <button class="btn btn-outline" onclick="resetEvaluation()">🔄 Ulangi Evaluasi</button>
+          <button class="btn btn-primary" id="btn-to-cert" style="display:none;" onclick="goToScene(14)">🎓 LIHAT SERTIFIKATKU ➡️</button>
+        </div>
+
+        <div id="eval-summary" class="feedback-box" style="margin-top: 14px;"></div>
+      </section>
+
+      <!-- =========================================================
+           SCENE 14 — HASIL PETUALANGAN & SERTIFIKAT DIGITAL
+           ========================================================= -->
+      <section class="scene" id="scene-14">
+        <div class="scene-header no-print">
+          <div>
+            <span class="scene-badge">🎓 Scene 14 • Hasil &amp; Sertifikat</span>
+            <h2 class="scene-title">Sertifikat Digital Arsitek Cilik</h2>
+          </div>
+        </div>
+
+        <div class="certificate-frame" id="certificate-area">
+          <div class="cert-ribbon">🏅 SERTIFIKAT PENGHARGAAN DIGITAL 🏅</div>
+          <h2 style="font-size: clamp(1.3rem, 3vw, 1.95rem); font-weight: 900; color: var(--neon-gold); letter-spacing: 1px;">
+            LAB MAYA PYTHAGORAS
+          </h2>
+          <p style="font-size: 0.9rem; color: var(--text-soft); margin-top: 4px;">
+            Diberikan dengan bangga kepada:
+          </p>
+          <div class="cert-name" id="cert-student-name">Penjelajah</div>
+          <p style="max-width: 620px; margin: 8px auto; color: var(--text-soft); font-size: 0.94rem;">
+            Atas keberhasilannya menyelesaikan petualangan belajar, eksperimen interaktif, dan evaluasi <strong>Teorema Pythagoras — Misi Arsitek Cilik (Kelas VIII MTs)</strong>.
+          </p>
+
+          <div class="cert-stats-grid">
+            <div class="cert-stat">
+              <div class="cert-stat-val" id="cert-score">0</div>
+              <div class="cert-stat-lbl">Skor Akhir</div>
+            </div>
+            <div class="cert-stat">
+              <div class="cert-stat-val" id="cert-stars">⭐⭐⭐⭐⭐</div>
+              <div class="cert-stat-lbl">Bintang Prestasi</div>
+            </div>
+            <div class="cert-stat">
+              <div class="cert-stat-val" id="cert-correct">0 / 5</div>
+              <div class="cert-stat-lbl">Jawaban Benar</div>
+            </div>
+            <div class="cert-stat">
+              <div class="cert-stat-val" id="cert-badge" style="font-size: 0.92rem;">Penjelajah Pythagoras</div>
+              <div class="cert-stat-lbl">Lencana Diraih</div>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(251, 191, 36, 0.35); font-size: 0.84rem;">
+            <div style="text-align: left;">
+              <div style="color: var(--text-muted);">Tanggal Penyelesaian:</div>
+              <div id="cert-date" style="font-weight: 800;"></div>
+            </div>
+            <div style="text-align: right;">
+              <div style="color: var(--neon-cyan); font-weight: 800;">🤖 RoboMath &amp; Guru Matematika MTs</div>
+              <div style="color: var(--text-muted);">Asisten Laboratorium Virtual</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="no-print" style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 16px;">
+          <button class="btn btn-gold" onclick="window.print()">🖨️ CETAK / SIMPAN PDF SERTIFIKAT</button>
+          <button class="btn btn-primary" onclick="goToScene(15)">LANJUT KE REFLEKSI ➡️</button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCENE 15 — REFLEKSI DAN PENUTUP
+           ========================================================= -->
+      <section class="scene" id="scene-15">
+        <div class="scene-header">
+          <div>
+            <span class="scene-badge">🌟 Scene 15 • Refleksi &amp; Penutup</span>
+            <h2 class="scene-title">Refleksi Arsitek Cilik</h2>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel-card glow">
+            <h3 style="color: var(--neon-cyan); margin-bottom: 10px;">📝 Jurnal Refleksi Hari Ini</h3>
+
+            <div style="margin-bottom: 10px;">
+              <label for="ref-1" style="display:block; font-weight:700; margin-bottom:5px;">1. Apa yang kamu pelajari hari ini?</label>
+              <textarea id="ref-1" class="input-field" placeholder="Tuliskan hal baru yang kamu temukan..."></textarea>
+            </div>
+
+            <div style="margin-bottom: 10px;">
+              <label for="ref-2" style="display:block; font-weight:700; margin-bottom:5px;">2. Eksperimen mana yang paling menarik?</label>
+              <textarea id="ref-2" class="input-field" placeholder="Misalnya: persegi 3-4-5, slider segitiga, atau pintu rahasia..."></textarea>
+            </div>
+
+            <div style="margin-bottom: 10px;">
+              <label for="ref-3" style="display:block; font-weight:700; margin-bottom:5px;">3. Di mana Teorema Pythagoras digunakan dalam kehidupan sehari-hari?</label>
+              <textarea id="ref-3" class="input-field" placeholder="Contoh: mengukur tangga, konstruksi atap rumah, navigasi..."></textarea>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+              <div style="font-weight: 700; margin-bottom: 6px;">Bagaimana perasaanmu setelah belajar di Lab Maya?</div>
+              <div class="mood-grid">
+                <button class="mood-btn" onclick="selectMood(this, 'Sangat Senang 🤩')"><span style="font-size:1.4rem;">🤩</span>Sangat Senang</button>
+                <button class="mood-btn" onclick="selectMood(this, 'Paham & Bangga 😊')"><span style="font-size:1.4rem;">😊</span>Paham &amp; Bangga</button>
+                <button class="mood-btn" onclick="selectMood(this, 'Penasaran 🤔')"><span style="font-size:1.4rem;">🤔</span>Masih Penasaran</button>
+              </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="saveReflection()" style="width: 100%;">💾 SIMPAN REFLEKSI</button>
+            <div id="s15-feedback" class="feedback-box"></div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="panel-card glow" style="text-align: center;">
+              <div id="robo-hero-scene15" style="display:flex; justify-content:center; margin-bottom:10px;"></div>
+              <div class="robo-name">🤖 PESAN PENUTUP ROBOMATH</div>
+              <blockquote style="font-size: 1.12rem; font-weight: 800; color: var(--neon-gold); margin: 10px 0;">
+                "Matematika itu seru! Teruslah bereksperimen dan jadilah pemecah masalah hebat!"
+              </blockquote>
+              <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px;">
+                <button class="btn btn-purple" onclick="openResetModal()">
+                  🔄 ULANGI PETUALANGAN
+                </button>
+                <button class="btn btn-outline" onclick="openGuideModal()">
+                  📘 Petunjuk Penggunaan
+                </button>
+              </div>
+            </div>
+
+            <div class="panel-card" style="font-size: 0.85rem; color: var(--text-soft);">
+              <h4 style="color: var(--neon-cyan); margin-bottom: 8px;">📚 Referensi &amp; Keterangan AI</h4>
+              <div class="ai-badge-box" style="margin-top: 0;">
+                🤖 Media, kode, dan ilustrasi ini dikembangkan dengan bantuan Kecerdasan Artifisial (AI).
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL PETUNJUK PENGGUNAAN & REFERENSI (LATAR: assets/gambar10.jpeg) -->
+  <div class="modal-backdrop" id="modal-guide" onclick="closeModalOnBackdrop(event, 'modal-guide')">
+    <div class="modal-img-box">
+      <img
+        src="assets/gambar10.jpeg"
+        alt="Petunjuk Penggunaan dan Referensi Lab Maya Pythagoras"
+        class="img-scene-bg"
+        onerror="handleImgError(this, 'assets/gambar10.jpeg')"
+      />
+      <div class="img-missing-hint"></div>
+
+      <!-- Tombol X Tutup (Pojok Kanan Atas) -->
+      <button
+        class="img-hotspot pill"
+        style="left: 85.5%; top: 1.5%; width: 12.8%; height: 8.8%;"
+        onclick="closeModal('modal-guide')"
+        aria-label="Tutup Petunjuk Penggunaan"
+        title="Tutup"
+      ></button>
+
+      <!-- Tombol Siap Belajar! (Pojok Kanan Bawah) -->
+      <button
+        class="img-hotspot pill"
+        style="left: 74.6%; top: 85%; width: 23.8%; height: 12.2%;"
+        onclick="closeModal('modal-guide')"
+        aria-label="Siap Belajar"
+        title="Siap Belajar!"
+      ></button>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI RESET -->
+  <div class="modal-backdrop" id="modal-reset" onclick="closeModalOnBackdrop(event, 'modal-reset')">
+    <div class="modal-box" style="text-align: center;">
+      <div style="font-size: 2.2rem; margin-bottom: 8px;">🔄</div>
+      <h3 style="color: var(--neon-gold); margin-bottom: 8px;">Ulangi Petualangan?</h3>
+      <p style="font-size: 0.92rem; color: var(--text-soft); margin-bottom: 18px;">
+        Semua progres, catatan eksperimen, skor evaluasi, dan refleksi akan direset agar kamu bisa memulai petualangan baru dari Scene 1.
+      </p>
+      <div style="display: flex; gap: 10px; justify-content: center;">
+        <button class="btn btn-outline" onclick="closeModal('modal-reset')">Batal</button>
+        <button class="btn btn-gold" onclick="confirmResetApp()">Ya, Mulai Ulang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast">Notifikasi</div>
+
+  <script>
+    /* ==========================================================================
+       STATE APLIKASI (HANYA DI MEMORI SESI, TANPA PENYIMPANAN BROWSER)
+       ========================================================================== */
+    const EVAL_QUESTIONS = [
+      {
+        id: 0,
+        type: 'Sisi Miring',
+        question: '1. Sebuah segitiga siku-siku memiliki panjang sisi siku-siku 8 cm dan 15 cm. Berapakah panjang sisi miringnya?',
+        options: ['16 cm', '17 cm', '19 cm', '23 cm'],
+        answer: 1,
+        explanation: 'c² = 8² + 15² = 64 + 225 = 289, sehingga c = √289 = 17 cm.'
+      },
+      {
+        id: 1,
+        type: 'Sisi Siku-Siku',
+        question: '2. Panjang sisi miring sebuah segitiga siku-siku adalah 25 cm dan salah satu sisi siku-sikunya 7 cm. Berapakah panjang sisi siku-siku lainnya?',
+        options: ['18 cm', '20 cm', '24 cm', '26 cm'],
+        answer: 2,
+        explanation: 'b² = c² - a² = 25² - 7² = 625 - 49 = 576, sehingga b = √576 = 24 cm.'
+      },
+      {
+        id: 2,
+        type: 'Diagonal Persegi Panjang',
+        question: '3. Taman sekolah berbentuk persegi panjang dengan panjang 16 m dan lebar 12 m. Berapakah panjang jalan setapak diagonal taman tersebut?',
+        options: ['18 m', '20 m', '24 m', '28 m'],
+        answer: 1,
+        explanation: 'd = √(16² + 12²) = √(256 + 144) = √400 = 20 meter.'
+      },
+      {
+        id: 3,
+        type: 'Soal Cerita',
+        question: '4. Sebuah kapal berlayar sejauh 15 km ke arah utara, lalu berbelok ke arah timur sejauh 20 km. Berapa jarak terdekat kapal dari titik awal?',
+        options: ['25 km', '30 km', '35 km', '40 km'],
+        answer: 0,
+        explanation: 'Arah utara dan timur membentuk sudut 90°. Jarak = √(15² + 20²) = √(225 + 400) = √625 = 25 km.'
+      },
+      {
+        id: 4,
+        type: 'Penerapan Pythagoras',
+        question: '5. Manakah kelompok tiga ukuran sisi berikut yang dapat membentuk segitiga siku-siku (Triple Pythagoras)?',
+        options: ['4 cm, 5 cm, 6 cm', '6 cm, 7 cm, 10 cm', '9 cm, 12 cm, 15 cm', '5 cm, 8 cm, 11 cm'],
+        answer: 2,
+        explanation: 'Karena 9² + 12² = 81 + 144 = 225 = 15², maka 9, 12, 15 membentuk segitiga siku-siku.'
+      }
+    ];
+
+    function getDefaultState() {
+      return {
+        currentScene: 1,
+        studentName: '',
+        points: 0,
+        soundOn: true,
+        missionChecks: [false, false, false, false],
+        completedTasks: {
+          s5: false, s6: false, s7: false, s8: false,
+          s9: false, s10: false, s11: false, s12: false, s13: false
+        },
+        s7Records: [],
+        evalAnswers: [null, null, null, null, null],
+        evalSubmitted: false,
+        evalCorrectCount: 0,
+        reflection: { r1: '', r2: '', r3: '', mood: '' }
+      };
+    }
+
+    let state = getDefaultState();
+
+    function loadState() {
+      /* Tidak memuat data dari browser; selalu mulai bersih setiap halaman dibuka */
+      state = getDefaultState();
+    }
+
+    function saveState() {
+      /* Dinonaktifkan agar tidak menyimpan data apapun ke browser (localStorage/cookie) */
+    }
+
+    /* ==========================================================================
+       WEB AUDIO API: EFEK SUARA RINGAN OFFLINE
+       ========================================================================== */
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!state.soundOn) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.start(now);
+          osc.stop(now + 0.39);
+        } else if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.2);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(480, now);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        }
+      } catch (e) { /* suara opsional */ }
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      document.getElementById('btn-sound').textContent = state.soundOn ? '🔊 Suara' : '🔇 Bisu';
+      saveState();
+      if (state.soundOn) playTone('click');
+    }
+
+    function getSceneZone(num) {
+      if (num <= 4) return 'intro';
+      if (num === 5) return 'observe';
+      if (num === 6 || num === 7) return 'experiment';
+      if (num === 8 || num === 9) return 'proof';
+      if (num >= 10 && num <= 12) return 'construct';
+      return 'finale';
+    }
+
+    /* ==========================================================================
+       MASKOT ROBOMATH SVG GENERATOR
+       ========================================================================== */
+    function getRoboSVG(size = 64) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 100 110" aria-label="Maskot RoboMath">
+          <rect x="46" y="4" width="8" height="14" rx="4" fill="#22d3ee"/>
+          <circle cx="50" cy="5" r="5" fill="#fbbf24"/>
+          <rect x="18" y="18" width="64" height="46" rx="16" fill="#1e3a8a" stroke="#22d3ee" stroke-width="3"/>
+          <rect x="27" y="28" width="46" height="24" rx="9" fill="#060d1f"/>
+          <circle cx="40" cy="40" r="4.5" fill="#22d3ee"/>
+          <circle cx="60" cy="40" r="4.5" fill="#22d3ee"/>
+          <path d="M42 48 Q50 53 58 48" stroke="#fbbf24" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <rect x="26" y="68" width="48" height="34" rx="12" fill="#2563eb" stroke="#60a5fa" stroke-width="2.5"/>
+          <circle cx="50" cy="85" r="10" fill="#060d1f" stroke="#22d3ee" stroke-width="2"/>
+          <text x="50" y="89" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="900">π</text>
+          <rect x="10" y="72" width="12" height="24" rx="6" fill="#38bdf8"/>
+          <rect x="78" y="72" width="12" height="24" rx="6" fill="#38bdf8"/>
+        </svg>
+      `;
+    }
+
+    function injectRoboAvatars() {
+      document.querySelectorAll('[data-robo="small"]').forEach(el => {
+        el.innerHTML = getRoboSVG(60);
+      });
+      const hero15 = document.getElementById('robo-hero-scene15');
+      if (hero15) hero15.innerHTML = getRoboSVG(108);
+    }
+
+    /* ==========================================================================
+       SISTEM POIN, BINTANG, KUNCI STASIUN BERURUTAN, & HUD
+       ========================================================================== */
+    function awardTask(taskKey, pts, msg) {
+      if (!state.completedTasks[taskKey]) {
+        state.completedTasks[taskKey] = true;
+        state.points += pts;
+        saveState();
+        updateHUD();
+        showToast(`+${pts} Poin! ${msg}`);
+      }
+    }
+
+    function calculateStars() {
+      const doneCount = Object.values(state.completedTasks).filter(Boolean).length;
+      if (doneCount >= 9 && state.evalCorrectCount >= 4) return 5;
+      if (doneCount >= 7) return 4;
+      if (doneCount >= 5) return 3;
+      if (doneCount >= 3) return 2;
+      if (doneCount >= 1) return 1;
+      return 0;
+    }
+
+    function isStationUnlocked(stationNum) {
+      if (stationNum === 1) return true;
+      if (stationNum === 2) return !!state.completedTasks.s5;
+      if (stationNum === 3) return !!(state.completedTasks.s5 && state.completedTasks.s6 && state.completedTasks.s7);
+      if (stationNum === 4) return !!(state.completedTasks.s5 && state.completedTasks.s6 && state.completedTasks.s7 && state.completedTasks.s8 && state.completedTasks.s9);
+      return false;
+    }
+
+    function areAllStationsDone() {
+      return !!(
+        state.completedTasks.s5 &&
+        state.completedTasks.s6 && state.completedTasks.s7 &&
+        state.completedTasks.s8 && state.completedTasks.s9 &&
+        state.completedTasks.s10 && state.completedTasks.s11 && state.completedTasks.s12
+      );
+    }
+
+    function enterStation(stationNum) {
+      const fb = document.getElementById('s4-feedback');
+      if (!isStationUnlocked(stationNum)) {
+        playTone('error');
+        const msg = `🔒 Stasiun ${stationNum} masih terkunci! Selesaikan Stasiun ${stationNum - 1} terlebih dahulu.`;
+        showToast(msg);
+        if (fb) {
+          fb.className = 'feedback-box error show img-feedback';
+          fb.innerHTML = `<strong>${msg}</strong>`;
+          clearTimeout(window._s4FbTimer);
+          window._s4FbTimer = setTimeout(() => fb.classList.remove('show'), 3200);
+        }
+        return;
+      }
+      if (fb) fb.classList.remove('show');
+      const startScenes = { 1: 5, 2: 6, 3: 8, 4: 10 };
+      goToScene(startScenes[stationNum]);
+    }
+
+    function updateHUD() {
+      const displayName = state.studentName.trim() || 'Penjelajah';
+      document.getElementById('hud-name').textContent = displayName;
+      document.getElementById('hud-points').textContent = state.points;
+      document.getElementById('hud-stars').textContent = calculateStars();
+      document.getElementById('btn-sound').textContent = state.soundOn ? '🔊 Suara' : '🔇 Bisu';
+
+      document.querySelectorAll('.student-name-inline').forEach(el => {
+        el.textContent = displayName;
+      });
+
+      const pct = (state.currentScene / 15) * 100;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+
+      document.getElementById('btn-prev').disabled = state.currentScene <= 1;
+      document.getElementById('btn-next').disabled = state.currentScene >= 15;
+
+      const stations = [
+        { id: 1, done: state.completedTasks.s5, unlocked: isStationUnlocked(1) },
+        { id: 2, done: state.completedTasks.s6 && state.completedTasks.s7, unlocked: isStationUnlocked(2) },
+        { id: 3, done: state.completedTasks.s8 && state.completedTasks.s9, unlocked: isStationUnlocked(3) },
+        { id: 4, done: state.completedTasks.s10 && state.completedTasks.s11 && state.completedTasks.s12, unlocked: isStationUnlocked(4) }
+      ];
+      let doneStations = 0;
+      stations.forEach(st => {
+        const card = document.getElementById(`station-card-${st.id}`);
+        const badge = document.getElementById(`station-status-${st.id}`);
+        if (st.done) {
+          doneStations++;
+          if (card) {
+            card.classList.add('completed');
+            card.classList.remove('locked');
+            card.textContent = '';
+            card.title = `Masuk Stasiun ${st.id} (Selesai)`;
+          }
+          if (badge) { badge.textContent = '✅ Selesai'; badge.className = 'img-station-badge status-done'; }
+        } else if (st.unlocked) {
+          if (card) {
+            card.classList.remove('completed', 'locked');
+            card.textContent = '';
+            card.title = `Masuk Stasiun ${st.id}`;
+          }
+          if (badge) { badge.textContent = '🔓 Siap Dijelajahi'; badge.className = 'img-station-badge status-open'; }
+        } else {
+          if (card) {
+            card.classList.remove('completed');
+            card.classList.add('locked');
+            card.textContent = '🔒 Terkunci';
+            card.title = `Selesaikan Stasiun ${st.id - 1} terlebih dahulu`;
+          }
+          if (badge) { badge.textContent = '🔒 Terkunci'; badge.className = 'img-station-badge status-locked'; }
+        }
+      });
+
+      const pill = document.getElementById('map-progress-pill');
+      if (pill) pill.textContent = `Progres Stasiun: ${doneStations} / 4 Selesai`;
+
+      const evalBtn = document.getElementById('btn-s4-eval');
+      if (evalBtn) evalBtn.style.display = areAllStationsDone() ? 'inline-flex' : 'none';
+
+      const s7DoneBox = document.getElementById('s7-station-complete');
+      if (s7DoneBox) s7DoneBox.classList.toggle('show', !!(state.completedTasks.s6 && state.completedTasks.s7));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    /* ==========================================================================
+       NAVIGASI 15 SCENE
+       ========================================================================== */
+    const IMAGE_SCENES = new Set([1, 2, 3, 4, 5, 6, 9, 10, 12]);
+
+    function goToScene(num) {
+      const target = Math.max(1, Math.min(15, num));
+      state.currentScene = target;
+      saveState();
+
+      document.querySelectorAll('.scene').forEach(sc => sc.classList.remove('active'));
+      const activeEl = document.getElementById(`scene-${target}`);
+      if (activeEl) activeEl.classList.add('active');
+
+      const stageEl = document.getElementById('stage');
+      if (stageEl) {
+        stageEl.setAttribute('data-zone', getSceneZone(target));
+        stageEl.classList.toggle('img-mode', IMAGE_SCENES.has(target));
+        stageEl.scrollTop = 0;
+      }
+
+      const s1Video = document.getElementById('scene1-video');
+      if (s1Video) {
+        if (target === 1) {
+          s1Video.play().catch(() => {});
+        } else {
+          s1Video.pause();
+        }
+      }
+
+      if (target === 6) drawScene6(s6Revealed);
+      if (target === 7) { updateScene7(); renderScene7Table(); }
+      if (target === 11) updateScene11Blueprint();
+      if (target === 14) updateCertificate();
+
+      updateHUD();
+      playTone('click');
+    }
+
+    function nextScene() {
+      const cur = state.currentScene;
+      if (cur === 1) {
+        startAdventure();
+        return;
+      }
+      if (cur === 4) {
+        if (areAllStationsDone()) {
+          goToScene(13);
+        } else {
+          playTone('click');
+          showToast('🗺️ Klik stasiun yang sudah terbuka di Peta Laboratorium!');
+        }
+        return;
+      }
+      if (cur === 5) {
+        if (!state.completedTasks.s5) {
+          playTone('error');
+          showToast('🔒 Selesaikan Stasiun 1 (temukan sisi miring AC) terlebih dahulu!');
+          return;
+        }
+        goToScene(4);
+        showToast('🗺️ Stasiun 1 selesai! Sekarang pilih Stasiun 2 di Peta.');
+        return;
+      }
+      if (cur === 6 && !state.completedTasks.s6) {
+        playTone('error');
+        showToast('🔒 Tekan tombol TAMPILKAN LUAS terlebih dahulu!');
+        return;
+      }
+      if (cur === 7) {
+        if (!state.completedTasks.s7) {
+          playTone('error');
+          showToast('🔒 Catat minimal 1 hasil eksperimen (klik CATAT HASIL) terlebih dahulu!');
+          return;
+        }
+        goToScene(4);
+        showToast('🗺️ Stasiun 2 selesai! Sekarang pilih Stasiun 3 di Peta.');
+        return;
+      }
+      if (cur === 8 && !state.completedTasks.s8) {
+        playTone('error');
+        showToast('🔒 Susun dan periksa rumus a² + b² = c² terlebih dahulu!');
+        return;
+      }
+      if (cur === 9) {
+        if (!state.completedTasks.s9) {
+          playTone('error');
+          showToast('🔒 Jawab soal Uji Pemahaman dengan benar terlebih dahulu!');
+          return;
+        }
+        goToScene(4);
+        showToast('🗺️ Stasiun 3 selesai! Sekarang pilih Stasiun 4 di Peta.');
+        return;
+      }
+      if (cur === 10 && !state.completedTasks.s10) {
+        playTone('error');
+        showToast('🔒 Selesaikan perhitungan panjang tangga (15 m) terlebih dahulu!');
+        return;
+      }
+      if (cur === 11 && !state.completedTasks.s11) {
+        playTone('error');
+        showToast('🔒 Hitung panjang diagonal gedung (30 m) terlebih dahulu!');
+        return;
+      }
+      if (cur === 12) {
+        if (!state.completedTasks.s12) {
+          playTone('error');
+          showToast('🔒 Buka pintu brankas dengan kode c = 13 terlebih dahulu!');
+          return;
+        }
+        goToScene(13);
+        return;
+      }
+      if (cur < 15) goToScene(cur + 1);
+    }
+
+    function prevScene() {
+      const cur = state.currentScene;
+      if (cur === 5 || cur === 6 || cur === 8 || cur === 10) {
+        goToScene(4);
+        return;
+      }
+      if (cur > 1) goToScene(cur - 1);
+    }
+
+    /* ==========================================================================
+       SCENE 1 & 3: NAMA SISWA & CHECKLIST MISI
+       ========================================================================== */
+    function startAdventure() {
+      const input = document.getElementById('student-name-input');
+      const err = document.getElementById('name-error');
+      const nameVal = (input.value || '').trim();
+      if (!nameVal) {
+        err.classList.add('show');
+        input.focus();
+        playTone('error');
+        return;
+      }
+      err.classList.remove('show');
+      state.studentName = nameVal;
+      saveState();
+      updateHUD();
+      playTone('success');
+      goToScene(2);
+    }
+
+    function toggleMissionCheck(idx) {
+      state.missionChecks[idx] = !state.missionChecks[idx];
+      saveState();
+      renderMissionChecks();
+      playTone('click');
+    }
+
+    function renderMissionChecks() {
+      state.missionChecks.forEach((checked, idx) => {
+        const el = document.getElementById(`mcheck-${idx}`);
+        if (el) el.textContent = checked ? '✅' : '⬜';
+      });
+    }
+
+    /* ==========================================================================
+       SCENE 5: STASIUN PENGAMATAN (KLIK SISI MIRING AC)
+       ========================================================================== */
+    function checkScene5(side) {
+      const fb = document.getElementById('s5-feedback');
+      const lineAC = document.getElementById('s5-line-AC');
+      if (side === 'AC') {
+        fb.className = 'feedback-box success show img-feedback';
+        fb.innerHTML = '<strong>🎉 Benar Sekali!</strong> Sisi <strong>AC</strong> adalah <strong>sisi miring (hipotenusa)</strong> karena letaknya tepat di depan sudut siku-siku B (90°) dan merupakan sisi terpanjang pada segitiga ABC.<br><button class="btn-inline-map" onclick="goToScene(4)">🗺️ Kembali ke Peta (Pilih Stasiun 2) ➡️</button>';
+        if (lineAC) lineAC.setAttribute('stroke', 'rgba(16, 185, 129, 0.75)');
+        playTone('success');
+        awardTask('s5', 15, 'Stasiun 1 selesai! Stasiun 2 kini terbuka.');
+      } else if (side === 'AB') {
+        fb.className = 'feedback-box error show img-feedback';
+        fb.innerHTML = '<strong>Belum tepat!</strong> Sisi <strong>AB</strong> adalah sisi tegak yang membentuk sudut siku-siku 90° di B. Cari sisi yang berada tepat di seberang sudut B!';
+        playTone('error');
+      } else {
+        fb.className = 'feedback-box error show img-feedback';
+        fb.innerHTML = '<strong>Belum tepat!</strong> Sisi <strong>BC</strong> adalah sisi alas yang menempel pada sudut siku-siku 90° di B. Coba pilih sisi yang paling panjang!';
+        playTone('error');
+      }
+    }
+
+    /* ==========================================================================
+       SCENE 6: LABORATORIUM PERSEGI (3-4-5 PROPORSIONAL)
+       ========================================================================== */
+    let s6Revealed = false;
+
+    function drawScene6(showAreas) {
+      ['s6-area-a', 's6-area-b', 's6-area-c'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('show', !!showAreas);
+      });
+    }
+
+    function revealScene6Areas() {
+      s6Revealed = true;
+      drawScene6(true);
+      document.getElementById('s6-readout').innerHTML =
+        `<div>Luas: 3² = <strong>9</strong> &nbsp;|&nbsp; 4² = <strong>16</strong> &nbsp;|&nbsp; 5² = <strong>25</strong> (satuan²)</div>` +
+        `<div style="color:#fbbf24; font-weight:900;">Hubungan: 9 + 16 = 25 → 3² + 4² = 5²</div>`;
+      const fb = document.getElementById('s6-feedback');
+      fb.className = 'feedback-box success show img-feedback';
+      fb.innerHTML = '<strong>✨ Penemuan Hebat!</strong> Jumlah luas dua persegi pada sisi siku-siku (9 + 16) tepat sama dengan luas persegi pada sisi miring (25)!';
+      playTone('success');
+      awardTask('s6', 15, 'Hubungan luas 9 + 16 = 25 terungkap!');
+    }
+
+    function resetScene6Areas() {
+      s6Revealed = false;
+      drawScene6(false);
+      document.getElementById('s6-readout').textContent = 'Tekan tombol "TAMPILKAN LUAS" untuk menghitung petak satuan pada setiap persegi!';
+      document.getElementById('s6-feedback').classList.remove('show');
+      playTone('click');
+    }
+
+    /* ==========================================================================
+       SCENE 7: EKSPERIMEN DINAMIS (SLIDER a & b, CATAT HASIL, INVESTIGASI)
+       ========================================================================== */
+    function updateScene7() {
+      const a = Number(document.getElementById('slider-a').value);
+      const b = Number(document.getElementById('slider-b').value);
+      const a2 = a * a;
+      const b2 = b * b;
+      const sum = a2 + b2;
+      const c = Math.sqrt(sum);
+      const cText = Number.isInteger(c) ? c.toString() : c.toFixed(2);
+
+      document.getElementById('val-a').textContent = a;
+      document.getElementById('val-b').textContent = b;
+
+      document.getElementById('s7-calc').innerHTML =
+        `a = <strong>${a}</strong>, b = <strong>${b}</strong><br>` +
+        `a² + b² = ${a}² + ${b}² = ${a2} + ${b2} = <strong>${sum}</strong><br>` +
+        `c = √(${a}² + ${b}²) = √${sum} = <strong style="color:#fbbf24;">${cText}</strong>`;
+
+      const svg = document.getElementById('s7-svg');
+      const maxDim = Math.max(a, b, 1);
+      const scale = 155 / maxDim;
+      const h = a * scale;
+      const w = b * scale;
+      const ox = 80;
+      const oy = 215;
+
+      svg.innerHTML = `
+        <polygon points="${ox},${oy - h} ${ox},${oy} ${ox + w},${oy}" fill="rgba(34,211,238,0.22)" stroke="#22d3ee" stroke-width="3.5" stroke-linejoin="round"/>
+        <rect x="${ox}" y="${oy - Math.min(18, h/2, w/2)}" width="${Math.min(18, h/2, w/2)}" height="${Math.min(18, h/2, w/2)}" fill="none" stroke="#fbbf24" stroke-width="2.2"/>
+        <line x1="${ox}" y1="${oy - h}" x2="${ox}" y2="${oy}" stroke="#60a5fa" stroke-width="5"/>
+        <line x1="${ox}" y1="${oy}" x2="${ox + w}" y2="${oy}" stroke="#34d399" stroke-width="5"/>
+        <line x1="${ox}" y1="${oy - h}" x2="${ox + w}" y2="${oy}" stroke="#fbbf24" stroke-width="5"/>
+        <text x="${ox - 14}" y="${oy - h / 2}" text-anchor="end" fill="#60a5fa" font-size="14" font-weight="800">a = ${a}</text>
+        <text x="${ox + w / 2}" y="${oy + 24}" text-anchor="middle" fill="#34d399" font-size="14" font-weight="800">b = ${b}</text>
+        <text x="${ox + w / 2 + 16}" y="${oy - h / 2 - 8}" fill="#fbbf24" font-size="15" font-weight="900">c = ${cText}</text>
+      `;
+    }
+
+    function startScene7Experiment() {
+      const pairs = [[6, 8], [5, 12], [9, 12], [3, 4], [8, 6]];
+      const pick = pairs[Math.floor(Math.random() * pairs.length)];
+      document.getElementById('slider-a').value = pick[0];
+      document.getElementById('slider-b').value = pick[1];
+      updateScene7();
+      playTone('click');
+      showToast(`Eksperimen dimulai dengan a = ${pick[0]} dan b = ${pick[1]}!`);
+    }
+
+    function recordScene7Result() {
+      const a = Number(document.getElementById('slider-a').value);
+      const b = Number(document.getElementById('slider-b').value);
+      const sum = a * a + b * b;
+      const c = Math.sqrt(sum);
+      const cText = Number.isInteger(c) ? c.toString() : c.toFixed(2);
+      state.s7Records.push({ a, b, sum, c: cText });
+      if (state.s7Records.length > 6) state.s7Records.shift();
+      saveState();
+      renderScene7Table();
+      playTone('success');
+      awardTask('s7', 15, 'Data eksperimen berhasil dicatat!');
+    }
+
+    function renderScene7Table() {
+      const tbody = document.getElementById('s7-table-body');
+      if (!tbody) return;
+      if (!state.s7Records.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color: var(--text-muted);">Belum ada data dicatat. Geser slider lalu klik CATAT HASIL!</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.s7Records.map((row, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${row.a}</td>
+          <td>${row.b}</td>
+          <td>${row.sum}</td>
+          <td style="color: var(--neon-gold); font-weight:800;">${row.c}</td>
+        </tr>
+      `).join('');
+    }
+
+    function resetScene7() {
+      document.getElementById('slider-a').value = 3;
+      document.getElementById('slider-b').value = 4;
+      state.s7Records = [];
+      saveState();
+      updateScene7();
+      renderScene7Table();
+      playTone('click');
+      showToast('Eksperimen diulang ke ukuran awal (3 dan 4).');
+    }
+
+    function checkScene7Investigation(btn, isCorrect) {
+      const fb = document.getElementById('s7-inv-feedback');
+      btn.parentElement.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('correct', 'wrong'));
+      if (isCorrect) {
+        btn.classList.add('correct');
+        fb.className = 'feedback-box success show';
+        fb.innerHTML = '<strong>🎯 Tepat!</strong> Semakin besar sisi siku-siku <em>a</em> dan <em>b</em>, panjang sisi miring <em>c</em> juga semakin besar sesuai aturan c = √(a² + b²).';
+        playTone('success');
+      } else {
+        btn.classList.add('wrong');
+        fb.className = 'feedback-box error show';
+        fb.innerHTML = '<strong>Coba amati lagi!</strong> Geser slider a dan b ke kanan, lalu perhatikan perubahan nilai c pada segitiga.';
+        playTone('error');
+      }
+    }
+
+    /* ==========================================================================
+       SCENE 8: DRAG-AND-DROP & CLICK-TO-PLACE RUMUS PYTHAGORAS
+       ========================================================================== */
+    const FORMULA_CARDS = ['c²', '=', 'b²', 'a²', '+'];
+    let dndSlots = [null, null, null, null, null];
+    let draggedValue = null;
+
+    function initScene8() {
+      renderScene8();
+      document.querySelectorAll('.dnd-slot').forEach(slotEl => {
+        const idx = Number(slotEl.dataset.slot);
+        slotEl.addEventListener('dragover', e => {
+          e.preventDefault();
+          slotEl.classList.add('drag-over');
+        });
+        slotEl.addEventListener('dragleave', () => slotEl.classList.remove('drag-over'));
+        slotEl.addEventListener('drop', e => {
+          e.preventDefault();
+          slotEl.classList.remove('drag-over');
+          const val = e.dataTransfer.getData('text/plain') || draggedValue;
+          if (val) placeCardInSlot(val, idx);
+        });
+      });
+    }
+
+    function renderScene8() {
+      const bankEl = document.getElementById('dnd-bank');
+      if (!bankEl) return;
+      const used = new Set(dndSlots.filter(Boolean));
+      bankEl.innerHTML = '';
+      FORMULA_CARDS.forEach(sym => {
+        if (!used.has(sym)) {
+          const card = document.createElement('div');
+          card.className = 'dnd-card';
+          card.textContent = sym;
+          card.draggable = true;
+          card.addEventListener('dragstart', e => {
+            draggedValue = sym;
+            e.dataTransfer.setData('text/plain', sym);
+          });
+          card.addEventListener('click', () => {
+            const emptyIdx = dndSlots.indexOf(null);
+            if (emptyIdx !== -1) placeCardInSlot(sym, emptyIdx);
+          });
+          bankEl.appendChild(card);
+        }
+      });
+
+      document.querySelectorAll('.dnd-slot').forEach((slotEl, idx) => {
+        const val = dndSlots[idx];
+        if (val) {
+          slotEl.innerHTML = `<div class="dnd-card" style="width:100%; height:100%;">${val}</div>`;
+        } else {
+          slotEl.textContent = `Slot ${idx + 1}`;
+        }
+      });
+    }
+
+    function placeCardInSlot(sym, idx) {
+      const prevIdx = dndSlots.indexOf(sym);
+      if (prevIdx !== -1) dndSlots[prevIdx] = null;
+      dndSlots[idx] = sym;
+      renderScene8();
+      playTone('click');
+    }
+
+    function removeFromSlot(idx) {
+      if (dndSlots[idx]) {
+        dndSlots[idx] = null;
+        renderScene8();
+        playTone('click');
+      }
+    }
+
+    function resetScene8() {
+      dndSlots = [null, null, null, null, null];
+      renderScene8();
+      document.getElementById('s8-feedback').classList.remove('show');
+      playTone('click');
+    }
+
+    function checkScene8Formula() {
+      const fb = document.getElementById('s8-feedback');
+      if (dndSlots.includes(null)) {
+        fb.className = 'feedback-box error show';
+        fb.innerHTML = '<strong>Belum lengkap!</strong> Isi kelima kotak slot terlebih dahulu sebelum memeriksa.';
+        playTone('error');
+        return;
+      }
+      const joined = dndSlots.join(' ');
+      const valid = joined === 'a² + b² = c²' || joined === 'b² + a² = c²' || joined === 'c² = a² + b²' || joined === 'c² = b² + a²';
+      if (valid) {
+        fb.className = 'feedback-box success show';
+        fb.innerHTML = `<strong>🎉 Luar Biasa! Rumus kamu benar: ${joined}</strong><br>
+          <strong>Teorema Pythagoras</strong> menyatakan bahwa pada setiap segitiga siku-siku, kuadrat panjang sisi miring (c²) sama dengan jumlah kuadrat panjang kedua sisi siku-sikunya (a² + b²).`;
+        playTone('success');
+        awardTask('s8', 20, 'Rumus Teorema Pythagoras berhasil disusun!');
+      } else {
+        fb.className = 'feedback-box error show';
+        fb.innerHTML = `<strong>Susunan (${joined}) belum tepat!</strong> Ingat: jumlah kuadrat dua sisi siku-siku (a² dan b²) sama dengan kuadrat sisi miring (c²). Coba susun ulang menjadi <strong>a² + b² = c²</strong>!`;
+        playTone('error');
+      }
+    }
+
+    /* ==========================================================================
+       SCENE 9: UJI PEMAHAMAN (6 cm & 8 cm -> 10 cm)
+       ========================================================================== */
+    function checkScene9(btn, choice) {
+      const fb = document.getElementById('s9-feedback');
+      document.querySelectorAll('#s9-options .quiz-opt').forEach(b => b.classList.remove('correct', 'wrong'));
+      if (choice === 'B') {
+        btn.classList.add('correct');
+        fb.className = 'feedback-box success show img-feedback';
+        fb.innerHTML = '<strong>✅ Benar! Jawabannya B. 10 cm.</strong><br>Pembahasan: c² = 6² + 8² = 36 + 64 = 100, maka c = √100 = <strong>10 cm</strong>.<br><button class="btn-inline-map" onclick="goToScene(4)">🗺️ Kembali ke Peta (Pilih Stasiun 4) ➡️</button>';
+        playTone('success');
+        awardTask('s9', 15, 'Stasiun 3 selesai! Stasiun 4 kini terbuka.');
+      } else {
+        btn.classList.add('wrong');
+        fb.className = 'feedback-box error show img-feedback';
+        fb.innerHTML = '<strong>Belum tepat!</strong> Coba hitung kembali: 6² = 36 dan 8² = 64. Jumlahkan keduanya lalu cari akar kuadratnya!';
+        playTone('error');
+      }
+    }
+
+    /* ==========================================================================
+       SCENE 10: TANTANGAN ARSITEK (TANGGA 9m & 12m -> 15m)
+       ========================================================================== */
+    function checkScene10() {
+      const val = Number(document.getElementById('s10-input').value);
+      const fb = document.getElementById('s10-feedback');
+      if (val === 15) {
+        fb.className = 'feedback-box success show img-feedback';
+        fb.innerHTML = '<strong>🏗️ Mantap, Arsitek! Panjang tangga adalah 15 meter.</strong><br>Pembahasan: c = √(9² + 12²) = √(81 + 144) = √225 = <strong>15 meter</strong>.';
+        playTone('success');
+        awardTask('s10', 20, 'Tantangan tangga arsitek selesai!');
+      } else {
+        fb.className = 'feedback-box error show img-feedback';
+        fb.innerHTML = '<strong>Coba periksa lagi!</strong> Gunakan rumus c = √(9² + 12²). Ingat 9² = 81 dan 12² = 144.';
+        playTone('error');
+      }
+    }
+
+    /* ==========================================================================
+       SCENE 11: BANGUN RANCANGANMU (DENAH GEDUNG 24m x 18m -> 30m)
+       ========================================================================== */
+    function updateScene11Blueprint() {
+      const p = Number(document.getElementById('s11-p').value);
+      const l = Number(document.getElementById('s11-l').value);
+      document.getElementById('s11-p-val').textContent = p;
+      document.getElementById('s11-l-val').textContent = l;
+
+      const d = Math.sqrt(p * p + l * l);
+      const dText = Number.isInteger(d) ? d.toString() : d.toFixed(2);
+      document.getElementById('s11-live-calc').innerHTML =
+        `Denah saat ini: ${p} m × ${l} m → Diagonal = √(${p}² + ${l}²) = <strong style="color:#fbbf24;">${dText} m</strong>`;
+
+      const svg = document.getElementById('s11-svg');
+      const maxW = 240, maxH = 155;
+      const scale = Math.min(maxW / p, maxH / l);
+      const rw = p * scale;
+      const rh = l * scale;
+      const rx = (380 - rw) / 2;
+      const ry = (250 - rh) / 2 - 4;
+
+      svg.innerHTML = `
+        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="rgba(37,99,235,0.25)" stroke="#22d3ee" stroke-width="3" rx="4"/>
+        <line x1="${rx}" y1="${ry + rh}" x2="${rx + rw}" y2="${ry}" stroke="#fbbf24" stroke-width="3.5" stroke-dasharray="8 5"/>
+        <rect x="${rx + rw - 16}" y="${ry + rh - 16}" width="16" height="16" fill="none" stroke="#34d399" stroke-width="2"/>
+        <text x="${rx + rw / 2}" y="${ry + rh + 22}" text-anchor="middle" fill="#60a5fa" font-size="14" font-weight="800">Panjang = ${p} m</text>
+        <text x="${rx - 10}" y="${ry + rh / 2 + 5}" text-anchor="end" fill="#34d399" font-size="14" font-weight="800">${l} m</text>
+        <text x="${rx + rw / 2}" y="${ry + rh / 2 - 6}" text-anchor="middle" fill="#fbbf24" font-size="15" font-weight="900">d = ${p === 24 && l === 18 && !state.completedTasks.s11 ? '?' : dText} m</text>
+      `;
+    }
+
+    function resetScene11ToMission() {
+      document.getElementById('s11-p').value = 24;
+      document.getElementById('s11-l').value = 18;
+      updateScene11Blueprint();
+      playTone('click');
+    }
+
+    function checkScene11() {
+      const val = Number(document.getElementById('s11-input').value);
+      const fb = document.getElementById('s11-feedback');
+      if (val === 30) {
+        fb.className = 'feedback-box success show';
+        fb.innerHTML = '<strong>📐 Sempurna! Panjang diagonal denah adalah 30 meter.</strong><br>Pembahasan: d = √(24² + 18²) = √(576 + 324) = √900 = <strong>30 meter</strong>.';
+        playTone('success');
+        awardTask('s11', 20, 'Rancangan diagonal gedung berhasil!');
+        updateScene11Blueprint();
+      } else {
+        fb.className = 'feedback-box error show';
+        fb.innerHTML = '<strong>Belum tepat!</strong> Hitung 24² = 576 dan 18² = 324. Jumlahkan keduanya (576 + 324 = 900), lalu cari √900!';
+        playTone('error');
+      }
+    }
+
+    /* ==========================================================================
+       SCENE 12: MISI RAHASIA (PINTU BRANKAS a=5, b=12 -> c=13)
+       ========================================================================== */
+    function checkScene12() {
+      const val = Number(document.getElementById('s12-input').value);
+      const fb = document.getElementById('s12-feedback');
+      const doorOverlay = document.getElementById('s12-door-overlay');
+
+      if (val === 13) {
+        if (doorOverlay) doorOverlay.classList.add('open');
+        fb.className = 'feedback-box success show img-feedback';
+        fb.innerHTML = '<strong>🔓 PINTU TERBUKA! Kode c = 13 benar!</strong><br>Pembahasan: c = √(5² + 12²) = √(25 + 144) = √169 = <strong>13</strong>. Semua stasiun telah selesai!<br><button class="btn-inline-map" onclick="goToScene(4)">🗺️ Kembali ke Peta</button> <button class="btn-inline-map" onclick="goToScene(13)">🏆 Lanjut ke Evaluasi Akhir ➡️</button>';
+        playTone('success');
+        awardTask('s12', 20, 'Stasiun 4 selesai! Evaluasi Akhir terbuka.');
+      } else {
+        fb.className = 'feedback-box error show img-feedback';
+        fb.innerHTML = '<strong>🔒 Akses Ditolak!</strong> Petunjuk: Hitung 5² dan 12², jumlahkan hasilnya, lalu cari bilangan yang jika dikuadratkan menghasilkan angka tersebut.';
+        playTone('error');
+      }
+    }
+
+    /* ==========================================================================
+       SCENE 13: EVALUASI AKHIR (5 SOAL BERTAHAP)
+       ========================================================================== */
+    function renderEvaluation() {
+      const container = document.getElementById('eval-container');
+      if (!container) return;
+      container.innerHTML = EVAL_QUESTIONS.map((q, qIdx) => {
+        const selected = state.evalAnswers[qIdx];
+        const optsHtml = q.options.map((opt, oIdx) => {
+          let cls = 'quiz-opt';
+          if (state.evalSubmitted) {
+            if (oIdx === q.answer) cls += ' correct';
+            else if (selected === oIdx && oIdx !== q.answer) cls += ' wrong';
+          } else if (selected === oIdx) {
+            cls += ' selected';
+          }
+          const letter = ['A', 'B', 'C', 'D'][oIdx];
+          return `
+            <button class="${cls}" onclick="selectEvalAnswer(${qIdx}, ${oIdx})" ${state.evalSubmitted ? 'disabled' : ''}>
+              <span class="opt-letter">${letter}</span> ${opt}
+            </button>
+          `;
+        }).join('');
+
+        let expHtml = '';
+        if (state.evalSubmitted) {
+          const isRight = selected === q.answer;
+          expHtml = `
+            <div class="feedback-box ${isRight ? 'success' : 'error'} show" style="margin-top:10px;">
+              <strong>${isRight ? '✅ Jawaban Benar!' : '❌ Jawaban Belum Tepat.'}</strong> ${q.explanation}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="panel-card">
+            <span class="scene-badge" style="margin-bottom:8px;">${q.type}</span>
+            <div style="font-weight: 700; color: #ffffff; margin-bottom: 8px;">${q.question}</div>
+            <div class="quiz-options">${optsHtml}</div>
+            ${expHtml}
+          </div>
+        `;
+      }).join('');
+
+      const pill = document.getElementById('eval-status-pill');
+      const summary = document.getElementById('eval-summary');
+      const btnCert = document.getElementById('btn-to-cert');
+      if (state.evalSubmitted) {
+        const score = state.evalCorrectCount * 20;
+        const wrong = 5 - state.evalCorrectCount;
+        pill.textContent = `Skor Evaluasi: ${score} / 100`;
+        summary.className = `feedback-box ${score >= 60 ? 'success' : 'info'} show`;
+        summary.innerHTML = `<strong>📊 Hasil Evaluasi Akhir:</strong> Skor kamu <strong>${score}</strong> | Benar: <strong>${state.evalCorrectCount}</strong> | Salah: <strong>${wrong}</strong>.`;
+        btnCert.style.display = 'inline-flex';
+      } else {
+        pill.textContent = 'Belum Dinilai';
+        summary.classList.remove('show');
+        btnCert.style.display = 'none';
+      }
+    }
+
+    function selectEvalAnswer(qIdx, oIdx) {
+      if (state.evalSubmitted) return;
+      state.evalAnswers[qIdx] = oIdx;
+      saveState();
+      renderEvaluation();
+      playTone('click');
+    }
+
+    function submitEvaluation() {
+      if (state.evalAnswers.includes(null)) {
+        const summary = document.getElementById('eval-summary');
+        summary.className = 'feedback-box error show';
+        summary.innerHTML = '<strong>Masih ada soal yang belum dijawab!</strong> Pastikan kelima soal sudah kamu pilih jawabannya.';
+        playTone('error');
+        return;
+      }
+      let correct = 0;
+      EVAL_QUESTIONS.forEach((q, idx) => {
+        if (state.evalAnswers[idx] === q.answer) correct++;
+      });
+      state.evalCorrectCount = correct;
+      state.evalSubmitted = true;
+      saveState();
+      awardTask('s13', correct * 10, `Evaluasi selesai (${correct}/5 benar)!`);
+      renderEvaluation();
+      updateCertificate();
+      playTone('success');
+    }
+
+    function resetEvaluation() {
+      state.evalAnswers = [null, null, null, null, null];
+      state.evalSubmitted = false;
+      state.evalCorrectCount = 0;
+      saveState();
+      renderEvaluation();
+      playTone('click');
+    }
+
+    /* ==========================================================================
+       SCENE 14: SERTIFIKAT DIGITAL
+       ========================================================================== */
+    function updateCertificate() {
+      const name = state.studentName.trim() || 'Penjelajah';
+      const stars = Math.max(1, calculateStars());
+      const evalScore = state.evalSubmitted ? state.evalCorrectCount * 20 : 0;
+
+      document.getElementById('cert-student-name').textContent = name;
+      document.getElementById('cert-score').textContent = `${evalScore} / 100`;
+      document.getElementById('cert-stars').textContent = '⭐'.repeat(stars);
+      document.getElementById('cert-correct').textContent = `${state.evalCorrectCount} / 5`;
+
+      let badge = 'Penjelajah Pythagoras';
+      if (evalScore === 100) badge = 'Master Arsitek Pythagoras';
+      else if (evalScore >= 80) badge = 'Arsitek Cilik Unggul';
+      document.getElementById('cert-badge').textContent = badge;
+
+      const today = new Date().toLocaleDateString('id-ID', {
+        day: 'numeric', month: 'long', year: 'numeric'
+      });
+      document.getElementById('cert-date').textContent = today;
+    }
+
+    /* ==========================================================================
+       SCENE 15: REFLEKSI & RESET PETUALANGAN
+       ========================================================================== */
+    function selectMood(btn, moodText) {
+      document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.reflection.mood = moodText;
+      saveState();
+      playTone('click');
+    }
+
+    function saveReflection() {
+      state.reflection.r1 = document.getElementById('ref-1').value.trim();
+      state.reflection.r2 = document.getElementById('ref-2').value.trim();
+      state.reflection.r3 = document.getElementById('ref-3').value.trim();
+      saveState();
+      const fb = document.getElementById('s15-feedback');
+      fb.className = 'feedback-box success show';
+      fb.innerHTML = '<strong>💾 Refleksi tersimpan!</strong> Terima kasih sudah berbagi pengalaman belajarmu di Lab Maya Pythagoras.';
+      playTone('success');
+      showToast('Refleksi berhasil disimpan!');
+    }
+
+    function restoreReflectionUI() {
+      document.getElementById('ref-1').value = state.reflection.r1 || '';
+      document.getElementById('ref-2').value = state.reflection.r2 || '';
+      document.getElementById('ref-3').value = state.reflection.r3 || '';
+      if (state.reflection.mood) {
+        document.querySelectorAll('.mood-btn').forEach(b => {
+          if (b.textContent.includes(state.reflection.mood.split(' ')[0])) {
+            b.classList.add('active');
+          }
+        });
+      }
+    }
+
+    /* ==========================================================================
+       MODAL PETUNJUK & MODAL RESET
+       ========================================================================== */
+    function openGuideModal() {
+      document.getElementById('modal-guide').classList.add('open');
+      playTone('click');
+    }
+
+    function openResetModal() {
+      document.getElementById('modal-reset').classList.add('open');
+      playTone('click');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function confirmResetApp() {
+      state = getDefaultState();
+      s6Revealed = false;
+      dndSlots = [null, null, null, null, null];
+
+      document.getElementById('student-name-input').value = '';
+      document.getElementById('s10-input').value = '';
+      document.getElementById('s11-input').value = '';
+      document.getElementById('s12-input').value = '';
+
+      /* Kembalikan slider Scene 7 & Scene 11 ke ukuran awal */
+      document.getElementById('slider-a').value = 3;
+      document.getElementById('slider-b').value = 4;
+      document.getElementById('s11-p').value = 24;
+      document.getElementById('s11-l').value = 18;
+
+      /* Kembalikan tampilan Scene 6 ke kondisi awal */
+      drawScene6(false);
+      const s6Readout = document.getElementById('s6-readout');
+      if (s6Readout) {
+        s6Readout.textContent = 'Tekan tombol "TAMPILKAN LUAS" untuk menghitung petak satuan pada setiap persegi!';
+      }
+
+      const doorOverlay = document.getElementById('s12-door-overlay');
+      if (doorOverlay) doorOverlay.classList.remove('open');
+      const lineAC = document.getElementById('s5-line-AC');
+      if (lineAC) lineAC.setAttribute('stroke', 'transparent');
+      document.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('correct', 'wrong', 'selected'));
+      document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.feedback-box').forEach(f => f.classList.remove('show'));
+
+      renderMissionChecks();
+      updateScene7();
+      renderScene7Table();
+      renderScene8();
+      updateScene11Blueprint();
+      renderEvaluation();
+      restoreReflectionUI();
+      closeModal('modal-reset');
+      goToScene(1);
+      showToast('Petualangan dimulai kembali dari awal!');
+    }
+
+    /* ==========================================================================
+       INISIALISASI APLIKASI SAAT HALAMAN DIMUAT
+       ========================================================================== */
+    function initApp() {
+      loadState();
+      injectRoboAvatars();
+      renderMissionChecks();
+      initScene8();
+      updateScene7();
+      renderScene7Table();
+      updateScene11Blueprint();
+      renderEvaluation();
+      restoreReflectionUI();
+
+      const nameInput = document.getElementById('student-name-input');
+      if (nameInput && state.studentName) {
+        nameInput.value = state.studentName;
+      }
+
+      if (state.completedTasks.s12) {
+        const doorOverlay = document.getElementById('s12-door-overlay');
+        if (doorOverlay) doorOverlay.classList.add('open');
+      }
+
+      if (state.completedTasks.s5) {
+        const lineAC = document.getElementById('s5-line-AC');
+        if (lineAC) lineAC.setAttribute('stroke', 'rgba(16, 185, 129, 0.75)');
+      }
+
+      goToScene(state.currentScene || 1);
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
